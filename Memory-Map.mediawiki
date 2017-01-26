@@ -18,3 +18,15 @@ Memory Map (SH-4, Logical):
 *	A000_0000..BFFF_FFFF: Privledged, Physical, No-Cache
 *	C000_0000..DFFF_FFFF: Privledged, Uses MMU
 *	E000_0000..FFFF_FFFF: Privledged, Used internally by CPU
+
+MMIO (Accessed as DWord values):
+*	0000: GPIO Control
+*	0004: GPIO Data
+*	..
+*	0040: SPI Control
+*	0044: SPI Data
+*	..
+*	0100: UART Rx (Reads from console)
+*	0104: UART Tx (Writes to console)
+*	0108: UART Status (Gives UART status)
+*	010C: UART Ctrl (Controls UART)
