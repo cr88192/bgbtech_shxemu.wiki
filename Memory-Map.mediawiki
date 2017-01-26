@@ -1,5 +1,6 @@
 SH-2 Memory Map:
 *    0000_0000..0000_FFFF: SRAM
+*    0080_0000..00FF_FFFF: VRAM
 *    1000_0000..17FF_FFFF: DRAM
 *    ABCD_0000..ABCD_FFFF: MMIO (Memory Mapped IO, UART/GPIO)
 *    FF00_0000..FF00_FFFF: MMREG (Memory Mapped Registers)
@@ -8,6 +9,7 @@ SH-2 always uses a physical memory map.
 
 
 Memory Map (SH-4, Physical):
+*    0080_0000..00FF_FFFF: VRAM
 *    0BCD_0000..0BCD_FFFF: MMIO (Memory Mapped IO, UART/GPIO)
 *    0C00_0000..17FF_FFFF: DRAM
 *    FF00_0000..FF00_FFFF: MMREG (Memory Mapped Registers)
@@ -19,7 +21,12 @@ Memory Map (SH-4, Logical):
 *	C000_0000..DFFF_FFFF: Privledged, Uses MMU
 *	E000_0000..FFFF_FFFF: Privledged, Used internally by CPU
 
-MMIO (Accessed as DWord values):
+VRAM (Accessed as DWord values, Relative):
+* 00_0000 .. FE_FFFF: Framebuffer
+* FF_0000 .. FF_7FFF: Console Buffer
+* FF_8000 .. FF_03FF: Registers
+
+MMIO (Accessed as DWord values, Relative):
 *	0000: GPIO Control
 *	0004: GPIO Data
 *	..
