@@ -1,0 +1,3 @@
+Welcome to the bgbtech_shxemu wiki!
+
+[[ConGFX0|Console Graphics Escapes]]
