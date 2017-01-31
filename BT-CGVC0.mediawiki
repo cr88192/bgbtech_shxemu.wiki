@@ -1,10 +1,16 @@
 Simplistic Console-Graphics Video Codec
 
-* XXXX: Depicts a value from 0000..7FFF
+* XXXX: Depicts a 16-bit word
+* xXXX: Depicts a value from 0000..7FFF
 * Xxxx: Depicts a value from 8000..FFFF
+* XxXx: Depicts a value which may be 16 or 32 bits.
 
-Color Endpoint:
+Color Endpoint (16):
 * xrrr-rrgg-gggb-bbbb
+
+Color Endpoint (16/32):
+* 0rrr-rrgg-gggb-bbbb
+* 1xxx-xxxx-rrrr-rrrr-gggg-gggg-bbbb-bbbb
 
 Partition:
 * Reuse BC7 partitions.
@@ -29,19 +35,19 @@ WORD Oriented (LE):
 * 1000-0101-11nn-nnnn (yyyy-yyyy-xxxx-xxxx)*n
 ** Run of 2n 2x2x2 blocks using prior colors.
 
-* 1000-0110-000p-pppp XXXX AAAA BBBB CCCC DDDD
+* 1000-0110-000p-pppp  XXXX AaAa BbBb CcCc DdDd
 ** 4x4x1 with a partition and 2 subsets
-* 1000-0110-001p-pppp XXXX-XXXX AAAA BBBB CCCC DDDD
+* 1000-0110-001p-pppp  XXXX-XXXX AaAa BbBb CcCc DdDd
 ** 4x4x2 with a partition and 2 subsets
 
-* 1000-0110-010p-pppp XXXX AAAA BBBB CCCC DDDD EEEE FFFF
+* 1000-0110-010p-pppp  XXXX AaAa BbBb CcCc DdDd EeEe FfFf
 ** 4x4x1 with a partition and 3 subsets
-* 1000-0110-011p-pppp XXXX-XXXX-XXXX AAAA BBBB CCCC DDDD EEEE FFFF
+* 1000-0110-011p-pppp  XXXX-XXXX-XXXX AaAa BbBb CcCc DdDd EeEe FfFf
 ** 4x4x3 with a partition and 3 subsets
 
-* 1000-0110-1000-0000  XXXX AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH
+* 1000-0110-1000-0000  XXXX AaAa BbBb CcCc DdDd EeEEe FfFf GgGg HhHh
 ** 4x4x1 with 4 subsets (each 2x2 pixels)
-* 1000-0110-1000-0001  XXXX-XXXX AAAA BBBB CCCC DDDD EEEE FFFF GGGG HHHH
-** 4x4x2 with 4 subsets (each 2x2 pixels)
+* 1000-0110-1000-0001  XXXX-XXXX-XXXX AaAa BbBb CcCc DdDd EeEe FfFf GgGg HhHh
+** 4x4x3 with 4 subsets (each 2x2 pixels)
 
 * 8800..FFFF: Flat Color
