@@ -15,12 +15,17 @@ Color Endpoint (16/32):
 Partition:
 * Reuse BC7 / BPTC partition patterns.
 
+Data:
+* Y: Pixel Data
+* A..H: Colors A..H
+* N: Number of blocks
+
 
 WORD Oriented (LE):
 * 0000..7FFF: Raw Block
 ** xXXX aAAA bBBB
 *** 4x4x1
-** bBBB Aaaa XXXX YYYY
+** bBBB Aaaa YYYY-YYYY
 *** 4x4x2
 
 * 1000-0000-aaaa-aaaa
@@ -32,36 +37,36 @@ WORD Oriented (LE):
 * 85XX
 ** 1000-0101-00nn-nnnn
 *** Run of previous color (1..63).
-** 1000-0101-01nn-nnnn (XXXX)*n
+** 1000-0101-01nn-nnnn (YYYY)*n
 *** Run of 4x4x1 blocks using prior colors.
-** 1000-0101-10nn-nnnn (XXXX-XXXX)*n
+** 1000-0101-10nn-nnnn (YYYY-YYYY)*n
 *** Run of 4x4x2 blocks using prior colors.
 ** 1000-0101-11nn-nnnn (YYXX)*n
 *** Run of 2n 2x2x2 blocks using prior colors.
 
 * 86XX
-** 1000-0110-000p-pppp  XXXX AaAa BbBb CcCc DdDd
+** 1000-0110-000p-pppp  YYYY AaAa BbBb CcCc DdDd
 *** 4x4x1 with a partition and 2 subsets
-** 1000-0110-001p-pppp  XXXX-XXXX AaAa BbBb CcCc DdDd
+** 1000-0110-001p-pppp  YYYY-YYYY AaAa BbBb CcCc DdDd
 *** 4x4x2 with a partition and 2 subsets
-** 1000-0110-010p-pppp  XXXX AaAa BbBb CcCc DdDd EeEe FfFf
+** 1000-0110-010p-pppp  YYYY AaAa BbBb CcCc DdDd EeEe FfFf
 *** 4x4x1 with a partition and 3 subsets
-** 1000-0110-011p-pppp  XXXX-XXXX-XXXX AaAa BbBb CcCc DdDd EeEe FfFf
+** 1000-0110-011p-pppp  YYYY-YYYY-YYYY AaAa BbBb CcCc DdDd EeEe FfFf
 *** 4x4x3 with a partition and 3 subsets
 
 * 87XX
 ** 1000-0111-0000-0000  AAAA-AAAA
 *** Flat Color (RGBA32)
-** 1000-0111-0000-0001  XXXX AaAa BbBb
+** 1000-0111-0000-0001  YYYY AaAa BbBb
 *** 4x4x1 (Ext Color)
-** 1000-0111-0000-0010  XXXX-XXXX AaAa BbBb
+** 1000-0111-0000-0010  YYYY-YYYY AaAa BbBb
 *** 4x4x2 (Ext Color)
-** 1000-0111-0000-0011  XXXX-XXXX-XXXX AaAa BbBb
+** 1000-0111-0000-0011  YYYY-YYYY-YYYY AaAa BbBb
 *** 4x4x3 (Ext Color)
 
-** 1000-0111-0000-0100  XXXX AaAa BbBb CcCc DdDd EeEEe FfFf GgGg HhHh
+** 1000-0111-0000-0100  YYYY AaAa BbBb CcCc DdDd EeEEe FfFf GgGg HhHh
 *** 4x4x1 with 4 subsets (each 2x2 pixels)
-** 1000-0111-0000-0101  XXXX-XXXX-XXXX AaAa BbBb CcCc DdDd EeEe FfFf GgGg HhHh
+** 1000-0111-0000-0101  YYYY-YYYY-YYYY AaAa BbBb CcCc DdDd EeEe FfFf GgGg HhHh
 *** 4x4x3 with 4 subsets (each 2x2 pixels)
 
 * 88XX..FFFF: Flat Color (Interpreted as RGB555 endpoint)
