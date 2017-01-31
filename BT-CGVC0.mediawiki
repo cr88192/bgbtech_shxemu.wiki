@@ -7,11 +7,7 @@ Color Endpoint:
 * xrrr-rrgg-gggb-bbbb
 
 Partition:
-* 0: 0011-0011-0011-0011
-* 1: 0000-0000-1111-1111
-* 2: 0001-0011-0011-0111
-* 3: 0111-0011-0011-0001
-
+* Reuse BC7 partitions.
 
 WORD Oriented (LE):
 * 0000..7FFF: Raw Block
@@ -33,9 +29,14 @@ WORD Oriented (LE):
 * 1000-0101-11nn-nnnn (yyyy-yyyy-xxxx-xxxx)*n
 ** Run of 2n 2x2x2 blocks using prior colors.
 
-* 1000-0110-0000-pppp XXXX AAAA BBBB CCCC DDDD
-** 4x4x1 with a partition
-* 1000-0110-0001-pppp XXXX-XXXX AAAA BBBB CCCC DDDD
-** 4x4x2 with a partition
+* 1000-0110-000p-pppp XXXX AAAA BBBB CCCC DDDD
+** 4x4x1 with a partition and 2 subsets
+* 1000-0110-001p-pppp XXXX-XXXX AAAA BBBB CCCC DDDD
+** 4x4x2 with a partition and 2 subsets
+
+* 1000-0110-010p-pppp XXXX AAAA BBBB CCCC DDDD EEEE FFFF
+** 4x4x1 with a partition and 3 subsets
+* 1000-0110-011p-pppp XXXX-XXXX-XXXX AAAA BBBB CCCC DDDD EEEE FFFF
+** 4x4x2 with a partition and 3 subsets
 
 * 8800..FFFF: Flat Color
