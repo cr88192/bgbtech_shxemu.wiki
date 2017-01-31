@@ -3,17 +3,39 @@ Simplistic Console-Graphics Video Codec
 * XXXX: Depicts a value from 0000..7FFF
 * Xxxx: Depicts a value from 8000..FFFF
 
-Word Oriented (LE):
+Color Endpoint:
+* xrrr-rrgg-gggb-bbbb
+
+Partition:
+* 0: 0011-0011-0011-0011
+* 1: 0000-0000-1111-1111
+* 2: 0001-0011-0011-0111
+* 3: 0111-0011-0011-0001
+
+
+WORD Oriented (LE):
 * 0000..7FFF: Raw Block
 ** 0xxx-xxxx-xxxx-xxxx 0aaa-aaaa-aaaa-aaaa 0bbb-bbbb-bbbb-bbbb
 *** 4x4x1
 ** 0bbb-bbbb-bbbb-bbbb 1aaa-aaaa-aaaa-aaaa xxxx-xxxx-xxxx-xxxx yyyy-yyyy-yyyy-yyyy
-*** 4x4x1
+*** 4x4x2
+
 * 1000-0000-aaaa-aaaa
 ** Flat Color
 * 1000-0100-nnnn-nnnn
 ** Skip (1..255)
 * 1000-0101-00nn-nnnn
-** Run of previous color.
+** Run of previous color (1..63).
+* 1000-0101-01nn-nnnn (xxxx-xxxx-xxxx-xxxx)*n
+** Run of 4x4x1 blocks using prior colors.
+* 1000-0101-10nn-nnnn (xxxx-xxxx-xxxx-xxxx xxxx-xxxx-xxxx-xxxx)*n
+** Run of 4x4x2 blocks using prior colors.
+* 1000-0101-11nn-nnnn (yyyy-yyyy-xxxx-xxxx)*n
+** Run of 2n 2x2x2 blocks using prior colors.
+
+* 1000-0110-0000-pppp XXXX AAAA BBBB CCCC DDDD
+** 4x4x1 with a partition
+* 1000-0110-0001-pppp XXXX-XXXX AAAA BBBB CCCC DDDD
+** 4x4x2 with a partition
 
 * 8800..FFFF: Flat Color
