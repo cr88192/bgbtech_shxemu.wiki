@@ -10,29 +10,31 @@ Color Endpoint (16):
 
 Color Endpoint (16/32):
 * 0rrr-rrgg-gggb-bbbb
-* 1xxx-xxxx-rrrr-rrrr-gggg-gggg-bbbb-bbbb
+* 10aa-aaaa-rrrr-rrrr-gggg-gggg-bbbb-bbbb
 
 Partition:
-* Reuse BC7 partitions.
+* Reuse BC7 / BPTC partition patterns.
+
 
 WORD Oriented (LE):
 * 0000..7FFF: Raw Block
-** 0xxx-xxxx-xxxx-xxxx 0aaa-aaaa-aaaa-aaaa 0bbb-bbbb-bbbb-bbbb
+** xXXX aAAA bBBB
 *** 4x4x1
-** 0bbb-bbbb-bbbb-bbbb 1aaa-aaaa-aaaa-aaaa xxxx-xxxx-xxxx-xxxx yyyy-yyyy-yyyy-yyyy
+** bBBB Aaaa XXXX YYYY
 *** 4x4x2
 
 * 1000-0000-aaaa-aaaa
-** Flat Color
+** Flat Color (Interpreted as RGB555)
+
 * 1000-0100-nnnn-nnnn
 ** Skip (1..255)
 * 1000-0101-00nn-nnnn
 ** Run of previous color (1..63).
-* 1000-0101-01nn-nnnn (xxxx-xxxx-xxxx-xxxx)*n
+* 1000-0101-01nn-nnnn (XXXX)*n
 ** Run of 4x4x1 blocks using prior colors.
-* 1000-0101-10nn-nnnn (xxxx-xxxx-xxxx-xxxx xxxx-xxxx-xxxx-xxxx)*n
+* 1000-0101-10nn-nnnn (XXXX-XXXX)*n
 ** Run of 4x4x2 blocks using prior colors.
-* 1000-0101-11nn-nnnn (yyyy-yyyy-xxxx-xxxx)*n
+* 1000-0101-11nn-nnnn (YYXX)*n
 ** Run of 2n 2x2x2 blocks using prior colors.
 
 * 1000-0110-000p-pppp  XXXX AaAa BbBb CcCc DdDd
@@ -45,9 +47,18 @@ WORD Oriented (LE):
 * 1000-0110-011p-pppp  XXXX-XXXX-XXXX AaAa BbBb CcCc DdDd EeEe FfFf
 ** 4x4x3 with a partition and 3 subsets
 
-* 1000-0110-1000-0000  XXXX AaAa BbBb CcCc DdDd EeEEe FfFf GgGg HhHh
+* 1000-0111-0000-0000  AAAA-AAAA
+** Flat Color (RGBA32)
+* 1000-0111-0000-0001  XXXX AaAa BbBb
+** 4x4x1 (Ext Color)
+* 1000-0111-0000-0010  XXXX-XXXX AaAa BbBb
+** 4x4x2 (Ext Color)
+* 1000-0111-0000-0011  XXXX-XXXX-XXXX AaAa BbBb
+** 4x4x3 (Ext Color)
+
+* 1000-0111-0000-0100  XXXX AaAa BbBb CcCc DdDd EeEEe FfFf GgGg HhHh
 ** 4x4x1 with 4 subsets (each 2x2 pixels)
-* 1000-0110-1000-0001  XXXX-XXXX-XXXX AaAa BbBb CcCc DdDd EeEe FfFf GgGg HhHh
+* 1000-0111-0000-0101  XXXX-XXXX-XXXX AaAa BbBb CcCc DdDd EeEe FfFf GgGg HhHh
 ** 4x4x3 with 4 subsets (each 2x2 pixels)
 
-* 8800..FFFF: Flat Color
+* 8800..FFFF: Flat Color (Interpreted as RGB555)
