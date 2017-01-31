@@ -55,18 +55,17 @@ WORD Oriented (LE):
 *** 4x4x3 with a partition and 3 subsets
 
 * 87XX
-** 1000-0111-0000-0000  AAAA-AAAA
-*** Flat Color (RGBA32)
-** 1000-0111-0000-0001  YYYY AaAa BbBb
+** 8700 AaAa
+*** Flat Color (Alternate)
+** 8701 YYYY AaAa BbBb
 *** 4x4x1 (Ext Color)
-** 1000-0111-0000-0010  YYYY-YYYY AaAa BbBb
+** 8702 YYYY-YYYY AaAa BbBb
 *** 4x4x2 (Ext Color)
-** 1000-0111-0000-0011  YYYY-YYYY-YYYY AaAa BbBb
+** 8703 YYYY-YYYY-YYYY AaAa BbBb
 *** 4x4x3 (Ext Color)
-
-** 1000-0111-0000-0100  YYYY AaAa BbBb CcCc DdDd EeEEe FfFf GgGg HhHh
+** 8704 YYYY AaAa BbBb CcCc DdDd EeEEe FfFf GgGg HhHh
 *** 4x4x1 with 4 subsets (each 2x2 pixels)
-** 1000-0111-0000-0101  YYYY-YYYY-YYYY AaAa BbBb CcCc DdDd EeEe FfFf GgGg HhHh
+** 8705 YYYY-YYYY-YYYY AaAa BbBb CcCc DdDd EeEe FfFf GgGg HhHh
 *** 4x4x3 with 4 subsets (each 2x2 pixels)
 
 * 88XX..FFFF: Flat Color (Interpreted as RGB555 endpoint)
