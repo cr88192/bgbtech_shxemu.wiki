@@ -1,0 +1,19 @@
+Simplistic Console-Graphics Video Codec
+
+* XXXX: Depicts a value from 0000..7FFF
+* Xxxx: Depicts a value from 8000..FFFF
+
+Word Oriented (LE):
+* 0000..7FFF: Raw Block
+** 0xxx-xxxx-xxxx-xxxx 0aaa-aaaa-aaaa-aaaa 0bbb-bbbb-bbbb-bbbb
+*** 4x4x1
+** 0bbb-bbbb-bbbb-bbbb 1aaa-aaaa-aaaa-aaaa xxxx-xxxx-xxxx-xxxx yyyy-yyyy-yyyy-yyyy
+*** 4x4x1
+* 1000-0000-aaaa-aaaa
+** Flat Color
+* 1000-0100-nnnn-nnnn
+** Skip (1..255)
+* 1000-0101-00nn-nnnn
+** Run of previous color.
+
+* 8800..FFFF: Flat Color
