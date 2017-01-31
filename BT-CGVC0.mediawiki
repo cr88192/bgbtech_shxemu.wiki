@@ -37,6 +37,6 @@ WORD Oriented (LE):
 * 1000-0110-010p-pppp XXXX AAAA BBBB CCCC DDDD EEEE FFFF
 ** 4x4x1 with a partition and 3 subsets
 * 1000-0110-011p-pppp XXXX-XXXX-XXXX AAAA BBBB CCCC DDDD EEEE FFFF
-** 4x4x2 with a partition and 3 subsets
+** 4x4x3 with a partition and 3 subsets
 
 * 8800..FFFF: Flat Color
