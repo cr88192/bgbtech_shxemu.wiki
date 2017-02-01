@@ -7,9 +7,10 @@ Values are encoded as little-endian 16-bit words.
 ** c08 c09 d10 d11
 ** c12 c13 d14 d15
 
+Notation:
 * XXXX: Depicts a 16-bit word
-* xXXX: Depicts a value from 0000..7FFF
-* Xxxx: Depicts a value from 8000..FFFF
+* xXXX: Depicts a value from 0000..7FFF (MSB=0)
+* Xxxx: Depicts a value from 8000..FFFF (MSB=1)
 * XxXx: Depicts a value which may be 16 or 32 bits.
 
 Color Endpoint (16):
