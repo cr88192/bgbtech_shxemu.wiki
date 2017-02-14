@@ -34,4 +34,4 @@ Display Base:
 Display Size:
 * Low 10 bits: X size minus one
 * Next 10 bits: Y size minus one 
-* Next 10 bits: X stride in DWORDs plus one
+* Next 10 bits: Stride in DWORDs plus one
