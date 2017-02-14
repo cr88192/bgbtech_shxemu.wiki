@@ -1,0 +1,37 @@
+* A5000000: Video RAM
+* A05F8000: Video Registers
+** 0040: Border Color
+** 0044: Display Config
+** 0050: Display Base (Odd Lines)
+** 0054: Display Base (Even Lines)
+** 005C: Display Size
+** 00D0: Display Sync
+** 00D4: Horizontal Border
+** 00D8: Sync
+** 00DC: Vertical Border
+** 00E0: Sync
+** 00E4:
+** 00E8: Video Config
+** 00EC: Horizontal Position
+** 00F0: Vertical Position
+
+Display Config:
+* xxxx-xxxx-Mxxx-MMxE
+** E: Enable
+** M,MM: Mode
+** 000: RGB555 (0rrr-rrgg-gggb-bbbb)
+** 001: RGB565 (rrrr-rggg-gggb-bbbb)
+** 010: RGB24  (rrrr-rrrr-gggg-gggg-bbbb-bbbb)
+** 011: RGB32  (aaaa-aaaa-rrrr-rrrr-gggg-gggg-bbbb-bbbb)
+** 100: YUV654 (0yyy-yyyv-vvvv-uuuu)
+** 101: YUV655 (yyyy-yyvv-vvvu-uuuu)
+** 110: YUV24  (yyyy-yyyy-uuuu-uuuu-vvvv-vvvv)
+** 111: YUVA32 (aaaa-aaaa-yyyy-yyyy-uuuu-uuuu-vvvv-vvvv)
+
+Display Base:
+* Base for display framebuffer relative to start of VRAM.
+
+Display Size:
+* Low 10 bits: X size minus one
+* Next 10 bits: Y size minus one 
+* Next 10 bits: X stride in DWORDs plus one
