@@ -23,7 +23,7 @@ Display Config:
 ** 001: RGB565 (rrrr-rggg-gggb-bbbb)
 ** 010: RGB24  (rrrr-rrrr-gggg-gggg-bbbb-bbbb)
 ** 011: RGB32  (aaaa-aaaa-rrrr-rrrr-gggg-gggg-bbbb-bbbb)
-** 100: YUV654 (0yyy-yyyv-vvvv-uuuu)
+** 100: YUV744 (0yyy-yyyy-vvvv-uuuu)
 ** 101: YUV655 (yyyy-yyvv-vvvu-uuuu)
 ** 110: YUV24  (yyyy-yyyy-uuuu-uuuu-vvvv-vvvv)
 ** 111: YUVA32 (aaaa-aaaa-yyyy-yyyy-uuuu-uuuu-vvvv-vvvv)
