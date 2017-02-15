@@ -25,8 +25,8 @@ Display Config:
 ** 011: RGB32  (aaaa-aaaa-rrrr-rrrr-gggg-gggg-bbbb-bbbb)
 ** 100: YUV744 (0yyy-yyyy-vvvv-uuuu)
 ** 101: YUV655 (yyyy-yyvv-vvvu-uuuu)
-** 110: YUV24  (yyyy-yyyy-uuuu-uuuu-vvvv-vvvv)
-** 111: YUVA32 (aaaa-aaaa-yyyy-yyyy-uuuu-uuuu-vvvv-vvvv)
+** 110: YUV24  (yyyy-yyyy-vvvv-vvvv-uuuu-uuuu)
+** 111: YUVA32 (aaaa-aaaa-yyyy-yyyy-vvvv-vvvv-uuuu-uuuu)
 
 Display Base:
 * Base for display framebuffer relative to start of VRAM.
