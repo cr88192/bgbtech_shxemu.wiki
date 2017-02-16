@@ -1,7 +1,7 @@
 Registers:
 *	Registers will be 32 bits.
-*	R0..R14: General-Purpose Registers
-*	SP: Stack Pointer
+*	R0..R15: General-Purpose Registers
+*	R15/SP: Stack Pointer
 *	SR: Status Register
 *	GBR: Global Base Register
 *	VBR: Vector Base Register
@@ -10,7 +10,7 @@ Registers:
 *	DBR: Debug Base Register	
 *	MACH: Multiply-Accumulate High
 *	MACL: Multiply-Accumulate Low
-*	PR: Procedure Register
+*	PR: Procedure Register (Call/Return)
 *	FPSCR: FPU Control Register
 *	FPUL: FPU Load Register
 
@@ -49,7 +49,16 @@ FPSCR bits:
 *	0020_0000: FR	//Float Register Bank
 
 Address Space:
-	Unsigned 29 or 32 bit.
+*	Unsigned 29 or 32 bit.
+**	SH-2 Mode uses a 32-bit space
+**	SH-4 Mode uses a 29-bit space
+***		High 3 bits of address indicate access mode.
+***		0/1/2/3: User-Mode, Cache+MMU
+***		4: Cache, No MMU
+***		5: Non-Cache, No MMU
+***		6: Cache, MMU
+***		7: Non-Cache, Special
+
 
 FPU:
 *	FPU Registers are 32-bit and hold single or split-double values
