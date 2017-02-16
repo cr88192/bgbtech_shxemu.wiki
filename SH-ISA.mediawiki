@@ -231,9 +231,6 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 ***		4n44 EXTU.L Rn			//zero extend 32 -> 64
 ***		4n54 EXTS.L Rn			//sign extend 32 -> 64
 ***             ..
-***		/ 4n64 BSWAP.L Rn			//swap bytes for 32-bit value
-***		/ 4n74 BSWAP.Q Rn			//swap bytes for 64-bit value
-***		/ 4n84 SWAP.L Rn			//swap high and low 32-bits 
 ***		4n94 / DIVU R0, Rn
 ***		4n94 / DIVS R0, Rn
 ***		..
@@ -246,6 +243,7 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 ***             ..		
 ***		4n85 / CLIPU.W
 ***		4n95 / CLIPS.W
+***             ..		
 ***		4mE5 / LDBANK
 ***		4nF5 / MOVML.L @R15+, Rn
 **	4--6
@@ -371,7 +369,7 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 **	CDjj AND.B #imm, @(GBR,R0)
 **	CEjj XOR.B #imm, @(GBR,R0)
 **	CFjj OR.B #imm, @(GBR,R0)
-* Dndd MOV.L @(PC,disp), Rn			//Load DWord or QWord, DWord aligned.
+* Dndd MOV.L @(PC,disp), Rn			//Load DWord, DWord aligned.
 * Enii MOV #imm, Rn					//Load immediate into register.
 * F---
 **	Fnm0 FADD FRm, FRn
