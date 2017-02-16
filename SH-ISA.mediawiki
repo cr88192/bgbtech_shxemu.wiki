@@ -68,30 +68,23 @@ For branches, the instruction immediately following the branch is located in a "
 For PC relative instructions, the calculation will be performed relative to 4 bytes after the PC of the instruction.
 
 
-Control Registers and Cache:
-
-Certain flags will influence the interpretation and behavior of operations, in particular SR.DQ, SR.AQ, SR.LE, SR.ME, FPSCR.PR, and FPSCR.SZ. Although modifiable at runtime, these features are not dynamic. Once code at a given PC has been executed with a given combination of these flags, it may not be executed again with different values (without first invalidating the cache). The result of doing so is undefined.
-
-A similar rule applies for the use of self-modifying code. Behavior is undefined if a previously executed block is executed again after its instructions have been modified without first flushing caches.
-
-Note that this does not apply after reloading page-tables, as this will perform an implicit flush.
-
 Opcode Size Suffixes:
-	.B		Byte (8-bit)
-	.W		Word (16-bit)
-	.L		DWord (32-bit)
+* .B, Byte (8-bit)
+* .W, Word (16-bit)
+* .L, DWord (32-bit)
 
 Normal instructions will be 16 bit, and are expressed in nibbles.
-0..9, A..F: Expresses a literal hex value.
-m: Expresses a source register.
-n: Expresses a destination register.
-M: Expresses a source register as 0-7 with high-bit set.
-N: Expresses a destination register as 0-7 with high-bit set.
-d: Expresses a displacement.
-i: Expresses an immediate value (signed)
-j: Expresses an immediate value (unsigned)
+* 0..9, A..F: Expresses a literal hex value.
+* m: Expresses a source register.
+* n: Expresses a destination register.
+* M: Expresses a source register as 0-7 with high-bit set.
+* N: Expresses a destination register as 0-7 with high-bit set.
+* d: Expresses a displacement.
+* i: Expresses an immediate value (signed)
+* j: Expresses an immediate value (unsigned)
 
-The endianess of instructions and PC-relative loads will always match the machine endianess. Loads performed relative to registers will use the local endianess.
+The endianess of instructions and PC-relative loads will always match the machine endianess.
+Loads performed relative to registers will use the local endianess.
 
 If an instruction is preceded with a '/', it is not implemented, but more just to say what is there.
 
