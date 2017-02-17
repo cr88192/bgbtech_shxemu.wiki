@@ -420,13 +420,13 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 * 0ni0iiii MOVI20 #imm, Rn
 * 0ni1iiii MOVI20S #imm, Rn
 
-* 3nm10ddd MOV.B FRm, @(Rn, disp)
-* 3nm11ddd MOV.W FRm, @(Rn, disp)
-* 3nm12ddd MOV.L FRm, @(Rn, disp)
+* 3nm10ddd MOV.B Rm, @(Rn, disp)
+* 3nm11ddd MOV.W Rm, @(Rn, disp)
+* 3nm12ddd MOV.L Rm, @(Rn, disp)
 * 3nm13ddd FMOV.S FRm, @(Rn, disp)
-* 3nm14ddd MOV.B @(Rm, disp), FRn
-* 3nm15ddd MOV.W @(Rm, disp), FRn
-* 3nm16ddd MOV.L @(Rm, disp), FRn
+* 3nm14ddd MOV.B @(Rm, disp), Rn
+* 3nm15ddd MOV.W @(Rm, disp), Rn
+* 3nm16ddd MOV.L @(Rm, disp), Rn
 * 3nm17ddd FMOV.S @(Rm, disp), FRn
 * 3nm18ddd MOVU.B @(Rm, disp), Rn
 * 3nm19ddd MOVU.W @(Rm, disp), Rn
