@@ -240,7 +240,7 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 ***		4n44 EXTU.L Rn			//zero extend 32 -> 64
 ***		4n54 EXTS.L Rn			//sign extend 32 -> 64
 ***             ..
-***		4n94 / DIVU R0, Rn
+***		4n84 / DIVU R0, Rn
 ***		4n94 / DIVS R0, Rn
 ***		..
 ***		4-F4
@@ -415,3 +415,28 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 ****			FBFD / FRCHG
 **	FnmE FMAC FRm, FRn
 **	F--F
+
+32-bit I-Forms:
+* 0ni0iiii LOADI20 #imm, Rn
+* 0ni1iiii LOADI20S #imm, Rn
+
+* 3nm10ddd FMOV.B FRm, @(Rn, disp)
+* 3nm11ddd FMOV.W FRm, @(Rn, disp)
+* 3nm12ddd FMOV.L FRm, @(Rn, disp)
+* 3nm13ddd FMOV.S FRm, @(Rn, disp)
+* 3nm14ddd FMOV.B @(Rm, disp), FRn
+* 3nm15ddd FMOV.W @(Rm, disp), FRn
+* 3nm16ddd FMOV.L @(Rm, disp), FRn
+* 3nm17ddd FMOV.S @(Rm, disp), FRn
+
+* 3ni90ddd BCLR.B
+* 3ni91ddd BSET.B
+* 3ni92ddd BST.B
+* 3ni93ddd BLD.B
+* 3ni94ddd BAND.B
+* 3ni95ddd BOR.B
+* 3ni96ddd BXOR.B
+
+* 3ni9Bddd BLDNOT.B
+* 3ni9Cddd BANDNOT.B
+* 3ni9Dddd BORNOT.B
