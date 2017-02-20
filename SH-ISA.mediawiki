@@ -1,7 +1,7 @@
 Registers:
 *	Registers will be 32 bits.
 *	R0..R15: General-Purpose Registers
-*	R15/SP: Stack Pointer
+**		R15/SP: Stack Pointer
 *	SR: Status Register
 *	GBR: Global Base Register
 *	VBR: Vector Base Register
@@ -115,12 +115,17 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 ***		0m03 BSRF Rm			//Branch to Subroutine (PC+Rm+4)
 ***		0-13 -
 ***		0m23 BSAF Rm			//Branch to Label (PC+Rn+4)
-***             ...
+***             ..
+
+***		0n63 / MOVLI.L @Rm, R0	//MOV Linked
+***		0n73 / MOVCO.L R0, @Rn	//MOV Conditional
+
 ***		0n83 PREF @Rn			//Prefetch memory for address
 ***		0n93 / OCBI @Rn			//Invalidate cache address without writeback
 ***		0nA3 / OCBP @Rn			//
 ***		0nB3 / OCBWB @Rn
 ***		0nC3 MOVCA.L R0, Rn
+***		0nE3 / ICBI @Rn			//Invalidates I-Cache at Address
 **	0nm4 MOV.B Rm, @(R0,Rn)		//Move Byte Rm to R0+Rn
 **	0nm5 MOV.W Rm, @(R0,Rn)	//Move Word/Quad Rm to R0+Rn
 **	0nm6 MOV.L Rm, @(R0,Rn)		//Move DWord Rm to R0+Rn
@@ -138,6 +143,10 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 ***		0019 DIV0U				//Unsigned Divide
 ***		0n29 MOVT Rn			//Copy T bit to Rn
 ***		0n39 / MOVRT Rn
+
+***		0mA9 / MOVUA.L @Rm, R0	//MOV Unaligned
+***		0mE9 / MOVUA.L @Rm+, R0	//MOV Unaligned
+
 **	0--A
 ***		0n0A STS Rn, MACH		//Copy Rn to MACH
 ***		0n1A STS Rn, MACL		//Copy Rn to MACL
@@ -155,6 +164,7 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 ***		005B / RESBANK
 ***		006B / RTS/N
 ***		0m7B / RTV/N Rm
+***		00AB / SYNCO			//Delay until all preceding operations complete
 ***             ...		
 **	0nmC MOV.B @(R0,Rm), Rn		//Load Byte From R0+Rm into Rn
 **	0nmD MOV.W @(R0,Rm), Rn	//Load Word/Quad From R0+Rm into Rn
@@ -354,7 +364,7 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 **	89dd BT label
 **	8A-- -
 **	8Bdd BF label
-**	8Cii LDSH8 #imm, R0			//R0=(R0<<8)|Imm8
+**	8Cii ? LDSH8 #imm, R0			//R0=(R0<<8)|Imm8
 **	8Ddd BTS label
 **	8E--
 **	8Fdd BFS label
@@ -402,7 +412,7 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 ***		Fn4D FNEG FRn
 ***		Fn5D FABS FRn
 ***		Fn6D FSQRT FRn
-***		F-7D / FTRV
+***		F-7D / FSRRA
 ***		Fn8D FLDI0 FRn		//Load 0.0
 ***		Fn9D FLDI1 FRn		//Load 1.0
 ***		FnAD FCNVSD FRn
@@ -411,12 +421,25 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 ***		F-DD -
 ***		F-ED / FIPR
 ***		F-FD
+****			F0FD / FSCA			//Sin/Cos
+****			F1FD / FTRV2
+****			F2FD / FSCA			//
 ****			F3FD FSCHG			//Flips FPSCR.SZ
-****			FBFD / FRCHG
+****			F4FD / FSCA			//
+****			F5FD / FTRV2
+****			F6FD / FSCA			//
+****			F7FD / FPCHG		//Flips FPSCR.PR
+****			F8FD / FSCA			//
+****			F9FD / FTRV2
+****			FAFD / FSCA			//
+****			FBFD / FRCHG		//Flips FPSCR.FR
+****			FCFD / FSCA			//
+****			FDFD / FTRV2
+****			FEFD / FSCA			//
 **	FnmE FMAC FRm, FRn
-**	F--F
+**	F--F (BT RES-32)
 
-32-bit I-Forms (currently unsupported):
+32-bit I-Forms (currently unsupported, reserved):
 * 0ni0iiii MOVI20 #imm, Rn
 * 0ni1iiii MOVI20S #imm, Rn
 
@@ -442,3 +465,7 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 * 3ni9Bddd BLDNOT.B
 * 3ni9Cddd BANDNOT.B
 * 3ni9Dddd BORNOT.B
+
+
+BT 32-Bit
+* ? Fn0Fiiii LDSH16 #imm, Rn		//Rn=(Rn<<16)|imm
