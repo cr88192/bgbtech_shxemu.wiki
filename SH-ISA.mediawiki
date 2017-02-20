@@ -127,7 +127,7 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 ***		0nC3 MOVCA.L R0, Rn
 ***		0nE3 / ICBI @Rn			//Invalidates I-Cache at Address
 **	0nm4 MOV.B Rm, @(R0,Rn)		//Move Byte Rm to R0+Rn
-**	0nm5 MOV.W Rm, @(R0,Rn)	//Move Word/Quad Rm to R0+Rn
+**	0nm5 MOV.W Rm, @(R0,Rn)	//Move Word Rm to R0+Rn
 **	0nm6 MOV.L Rm, @(R0,Rn)		//Move DWord Rm to R0+Rn
 **	0nm7 MUL.L Rm, Rn			//Multiply Rm and Rn and store MACL
 **	0--8						//Operations without arguments
