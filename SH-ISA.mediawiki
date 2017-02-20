@@ -70,6 +70,8 @@ MMU: An MMU may be used. It will be based on page-tables.
 
 A 32-bit page table will be two level, with each page consisting of 1024 entries (1024*1024*4096=4GB).
 
+Note that this is NOT the standard SH MMU.
+
 
 Delay Slot:
 For branches, the instruction immediately following the branch is located in a "delay slot". This instruction will execute prior to the jump landing at the target. Branches and PC relative operations are not allowed in this space. However, BT and BF will not execute the delay-slot instruction.
@@ -96,6 +98,8 @@ The endianess of instructions and PC-relative loads will always match the machin
 Loads performed relative to registers will use the local endianess.
 
 If an instruction is preceded with a '/', it is not implemented, but more just to say what is there.
+
+Instructions precded with '!' are extensions specific to this VM.
 
 
 * 0---
@@ -364,11 +368,11 @@ If an instruction is preceded with a '/', it is not implemented, but more just t
 **	89dd BT label
 **	8A-- -
 **	8Bdd BF label
-**	8Cii ? LDSH8 #imm, R0			//R0=(R0<<8)|Imm8
+**	8Cii ! LDSH8 #imm, R0			//R0=(R0<<8)|Imm8
 **	8Ddd BTS label
 **	8E--
 **	8Fdd BFS label
-* 9nmd MOV.W @(Rm,disp), Rn
+* 9ndd MOV.W @(PC,disp), Rn
 * Addd BRA label
 * Bddd BSR label
 * C---
