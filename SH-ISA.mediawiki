@@ -370,7 +370,8 @@ Instructions precded with '!' are extensions specific to this VM.
 **	8Bdd BF label
 **	8Cii ! LDSH8 #imm, R0			//R0=(R0<<8)|Imm8
 **	8Ddd BTS label
-**	8E--
+**	8Eii ! XPFX0 #imm				//Combiner Prefix
+***		Combines with a following instruction to form a new one.
 **	8Fdd BFS label
 * 9ndd MOV.W @(PC,disp), Rn
 * Addd BRA label
@@ -441,7 +442,7 @@ Instructions precded with '!' are extensions specific to this VM.
 ****			FDFD / FTRV2
 ****			FEFD / FSCA			//
 **	FnmE FMAC FRm, FRn
-**	F--F (BT RES-32)
+**	F--F ! (BT RES-32)
 
 32-bit I-Forms (currently unsupported, reserved):
 * 0ni0iiii MOVI20 #imm, Rn
@@ -473,3 +474,83 @@ Instructions precded with '!' are extensions specific to this VM.
 
 BT 32-Bit
 * ? Fn0Fiiii LDSH16 #imm, Rn		//Rn=(Rn<<16)|imm
+
+Super-Ops will be instructions that when placed adjacent may be treated as a single combined instruction. This combined unit will have equivalent external behavior to the sequence of component instructions.
+
+Compare-Branch Super-Ops
+* 3nm0-89dd CMPBEQ Rm, Rn, label    //compare-and-branch super-op
+* 3nm0-8Bdd CMPBNE Rm, Rn, label    //if(Rn!=Rm)goto label;
+* 3nm3-89dd CMPBGE Rm, Rn, label    //compare-and-branch super-op
+* 3nm3-8Bdd CMPBLT Rm, Rn, label
+* 3nm7-89dd CMPBGT Rm, Rn, label    //compare-and-branch super-op
+* 3nm7-8Bdd CMPBLE Rm, Rn, label    //if(Rn<=Rm)goto label;
+* Semantically equivalent to component ops.
+
+Shift Super-Ops
+* Emii-4nmC SHAD #imm, Rn
+* Emii-4nmD SHLD #imm, Rn
+* Semantically equivalent to component ops.
+** Unlike combiner-form, this will store the immediate into m.
+
+
+XPFX0 Combiner I-Forms (Extension)
+*	0---
+**		8Edd-0nm4 MOV.B Rm, @(Rn,R0,disp)	//Move Byte Rm to R0+Rn
+**		8Edd-0nm5 MOV.W Rm, @(Rn,R0,disp)	//Move Word Rm to R0+Rn
+**		8Edd-0nm6 MOV.L Rm, @(Rn,R0,disp)	//Rn+R0+disp*4
+**		8Edd-0nmC MOV.B @(Rm,R0,disp), Rn	//Load Byte From R0+Rm into Rn
+**		8Edd-0nmD MOV.W @(Rm,R0,disp), Rn	//Load Word/Quad From R0+Rm into Rn
+**		8Edd-0nmE MOV.L @(Rm,R0,disp), Rn
+* 	8Edd-1nmo MOV.L Rm, @(Rn,Ro,disp)		//Rn+4*(Ro+Disp)
+*	2---
+**		8Edd-2nm0 MOV.B Rm, @(Rn,disp)		//Store Byte Rm to @Rn
+**		8Edd-2nm1 MOV.W Rm, @(Rn,disp)		//Store Word/Quad Rm to @Rn
+**		8Edd-2nm2 MOV.L Rm, @(Rn,disp)
+**		8Eii-2nm9 AND Rm, #imm8, Rn			//Rn=Rm&Imm8
+**		8Eii-2nmA XOR Rm, #imm8, Rn			//
+**		8Eii-2nmB OR Rm, #imm8, Rn			//
+**		8Eii-2nmE MULU Rm, #imm8, Rn		//Rn=Rm*Imm8
+**		8Eii-2nmF MULS Rm, #imm8, Rn		//Rn=Rm*Imm8
+*	3---
+
+**		8Eii-3ni2 CMPHS #imm12, Rn			//Compare for unsigned Greater/Equal
+**		8Eii-3ni3 CMPGE #imm12, Rn			//Compare for signed Greater/Equal
+**		8Eii-3ni6 CMPHI #imm12, Rn			//Compare for unsigned Greater
+**		8Eii-3ni7 CMPGT #imm12, Rn			//Compare for signed Greater
+
+**		8Eii-3nm8 SUB Rm, #imm8, Rn			//Rn=Rm-Imm8
+**		8Eii-3nmC ADD Rm, #imm8, Rn			//Rn=Rm+Imm8
+*	4---
+**		8Eii-4nmC SHAD Rm, #imm, Rn   		//Rn=Rm<<Imm8 | Rn=Rm>>Imm8
+**		8Eii-4nmD SHLD Rm, #imm, Rn   		//Rn=Rm<<Imm8 | Rn=Rm>>Imm8
+
+**		8Est-4n1E ADD  Rs, Rt, Rn   		//Rn=Rs+Rt
+**		8Est-4n2E SUB  Rs, Rt, Rn   		//Rn=Rs-Rt
+**		8Est-4n3E MULS Rs, Rt, Rn   		//Rn=Rs*Rt
+**		8Est-4n5E AND  Rs, Rt, Rn   		//Rn=Rs&Rt
+**		8Est-4n6E XOR  Rs, Rt, Rn   		//Rn=Rs^Rt
+**		8Est-4n7E OR   Rs, Rt, Rn   		//Rn=Rs|Rt
+
+*	8Edd-5nmo MOV.L @(Rm,Ro,disp), Rn		//Rm+(Ro+disp)*4
+*	6---
+**		8Edd-6nm0 MOV.B @(Rm,disp), Rn
+**		8Edd-6nm1 MOV.W @(Rm,disp), Rn
+**		8Edd-6nm2 MOV.L @(Rm,disp), Rn
+*	8Eii-7nii ADD #imm16, Rn
+* 	8---
+**		8Edd-80no MOV.B R0, @(Rn,Ro,disp)
+**		8Edd-81no MOV.W R0, @(Rn,Ro,disp)
+**		8Edd-84mo MOV.B @(Rm,Ro,disp), R0
+**		8Edd-85mo MOV.W @(Rm,Ro,disp), R0
+**		8Eii-88ii CMPEQ #imm16, R0
+**		8Edd-89dd BT disp16
+**		8Edd-8Bdd BF disp16
+**		8Eii-8Cii LDSH16 #imm, R0			//R0=(R0<<16)|Imm16
+**		8Edd-8Ddd BTS disp16
+**		8Edd-8Fdd BFS disp16
+*	8Edd-9ddd MOVA @(PC,disp20), R0			//R0=PC+disp20*4, DWord Aligned
+*	8Edd-Addd BRA disp20
+*	8Edd-Bddd BSR disp20
+*	C---
+*	8Edd-Dndd MOV.L @(PC,disp16), Rn	//
+*	8Eii-Enii MOV #imm16, Rn
