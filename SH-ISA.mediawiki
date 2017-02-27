@@ -109,15 +109,15 @@ Instructions precded with '!' are extensions specific to this VM.
 **	0--0 RES (32-bit ops)
 **	0--1 RES (32-bit ops)
 **	0--2
-***		0n02 STC Rn, SR			//Copy Rn to SR
-***		0n12 STC Rn, GBR		//Copy Rn to GBR
-***		0n22 STC Rn, VBR		//Copy Rn to VBR
-***		0n32 STC Rn, SSR		//Copy Rn to SSR
-***		0n42 STC Rn, SPC		//Copy Rn to SPC
-***		0n52 STC Rn, DBR		//Copy Rn to DBR
+***		0n02 STC SR, Rn			//Copy SR to Rn
+***		0n12 STC GBR, Rn		//Copy GBR to Rn
+***		0n22 STC VBR, Rn		//Copy VBR to Rn
+***		0n32 STC SSR, Rn		//Copy SSR to Rn
+***		0n42 STC SPC, Rn		//Copy SPC to Rn
+***		0n52 / STC ?, Rn		//Copy DBR to Rn
 ***		0-62 -
 ***		0-72 -
-***		0nM2 STC Rn, Rm_B		//Copy Rn to Rm_B (Other Bank)
+***		0nM2 STC Rm_B, Rn		//Copy Rm_B to Rn (Other Bank)
 **	0--3
 ***		0m03 BSRF Rm			//Branch to Subroutine (PC+Rm+4)
 ***		0-13 -
@@ -158,8 +158,8 @@ Instructions precded with '!' are extensions specific to this VM.
 ***		0n0A STS MACH, Rn		//Copy MACH to Rn
 ***		0n1A STS MACL, Rn		//Copy MACL to Rn
 ***		0n2A STS PR, Rn			//Copy PR to Rn
-***		0n3A / STC SSR, Rn
-***		0n4A / STC SPC, Rn
+***		0n3A STC SGR, Rn
+***		0n4A / STC ?, Rn
 ***		0n5A STS FPUL, Rn		//Copy FPUL to Rn
 ***		0n6A STS FPSCR, Rn		//Copy FPSCR to Rn
 **	0--B
@@ -232,8 +232,8 @@ Instructions precded with '!' are extensions specific to this VM.
 ***		4n02 STS.L MACH, @-Rn
 ***		4n12 STS.L MACL, @-Rn
 ***		4n22 STS.L PR, @-Rn
-***		4n32 / STC.L SSR, @-Rn
-***		4n42 / STC.L SPC, @-Rn
+***		4n32 STC.L SGR, @-Rn
+***		4n42 / STC.L ?, @-Rn
 ***		4n52 STS.L FPUL, @-Rn
 ***		4n62 STS.L FPSCR, @-Rn
 ***		4-72 -
@@ -243,9 +243,9 @@ Instructions precded with '!' are extensions specific to this VM.
 ***		4n03 STC.L SR, @-Rn
 ***		4n13 STC.L GBR, @-Rn
 ***		4n23 STC.L VBR, @-Rn
-***		4n43 / STC.L SSR, @-Rn
-***		4n53 / STC.L SPC, @-Rn
-***		4n63 STC.L DBR, @-Rn
+***		4n43 STC.L SSR, @-Rn
+***		4n53 STC.L SPC, @-Rn
+***		4n63 / STC.L ?, @-Rn
 ***		4-63 -
 ***		4-73 -
 ***		4nM3 STC.L Rm_B, @-Rn
@@ -253,9 +253,9 @@ Instructions precded with '!' are extensions specific to this VM.
 ***		4n04 ROTL Rn
 ***		4-14 -
 ***		4-24 ROTCL Rn
-***		4-34
-***		4n44 EXTU.L Rn			//zero extend 32 -> 64
-***		4n54 EXTS.L Rn			//sign extend 32 -> 64
+***		4-34 -
+***		4n44 -
+***		4n54 -
 ***             ..
 ***		4n84 / DIVU R0, Rn
 ***		4n94 / DIVS R0, Rn
@@ -276,8 +276,8 @@ Instructions precded with '!' are extensions specific to this VM.
 ***		4m06 LDS.L @Rm+, MACH
 ***		4m16 LDS.L @Rm+, MACL
 ***		4m26 LDS.L @Rm+, PR
-***		4m36 / LDC.L @Rm+, SSR
-***		4m46 / LDC.L @Rm+, SPC
+***		4m36 LDC.L @Rm+, SGR
+***		4m46 / LDC.L @Rm+, ?
 ***		4m56 LDS.L @Rm+, FPUL
 ***		4m66 LDS.L @Rm+, FPSCR
 ***		4-76 -
@@ -287,9 +287,9 @@ Instructions precded with '!' are extensions specific to this VM.
 ***		4m07 LDC.L @Rm+, SR
 ***		4m17 LDC.L @Rm+, GBR
 ***		4m27 LDC.L @Rm+, VBR
-***		4m37 / LDC.L @Rm+, SSR
-***		4m47 / LDC.L @Rm+, SPC
-***		4m57 LDC.L @Rm+, DBR
+***		4m37 LDC.L @Rm+, SSR
+***		4m47 LDC.L @Rm+, SPC
+***		4m57 / LDC.L @Rm+, ?
 ***		4-67 -
 ***		4-77 -
 ***		4mN7 LDC.L @Rm+, Rm_B
@@ -307,8 +307,8 @@ Instructions precded with '!' are extensions specific to this VM.
 ***		4m0A LDS Rm, MACH
 ***		4m1A LDS Rm, MACL
 ***		4m2A LDS Rm, PR
-***		4m3A / LDC Rm, SSR
-***		4m4A / LDC Rm, TBR
+***		4m3A LDC Rm, SGR
+***		4m4A / LDC Rm, ?
 ***		4m5A LDS Rm, FPUL
 ***		4m6A LDS Rm, FPSCR
 ***		4-7A -
@@ -336,7 +336,7 @@ Instructions precded with '!' are extensions specific to this VM.
 ***		4m2E LDC Rm, VBR
 ***		4m3E LDC Rm, SSR
 ***		4m4E LDC Rm, SPC
-***		4m5E LDC Rm, DBR
+***		4m5E / LDC Rm, ?
 ***		4-6E -
 ***		4-7E -
 ***		4mNE LDC Rm, Rm_B
@@ -375,7 +375,7 @@ Instructions precded with '!' are extensions specific to this VM.
 **	8Bdd BF label
 **	8Cii ! LDSH8 #imm, R0			//R0=(R0 SHL 8)|Imm8
 **	8Ddd BTS label
-**	8Eii ! XPFX0 #imm				//Combiner Prefix (BJX ISA)
+**	8Eii ! XPFX0					//Combiner Prefix (BJX ISA)
 ***		Combines with a following instruction to form a new one.
 **	8Fdd BFS label
 * 9ndd MOV.W @(PC,disp), Rn
@@ -499,4 +499,3 @@ Shift Super-Ops
 
 
 Extensions split off into a new ISA [[SH-BJX1-ISA]]
-
