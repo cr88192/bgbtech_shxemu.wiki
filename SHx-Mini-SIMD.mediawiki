@@ -1,4 +1,6 @@
 SIMD Mode would optionally replace the FPU instructions.
+* Possibly, the use of SIMD will be set via a VE bit in FPSCR.
+* Rounding mode may select between variants of operations.
 
 Flags
 * FPSCR.SZ: Selects 32 or 64-bit vector.
@@ -15,12 +17,12 @@ Notes:
 
 Instructions
 * F---
-**	Fnm0 PADD FRm, FRn		//Packed Add
-**	Fnm1 PSUB FRm, FRn		//Packed Sub
+**	Fnm0 PADD FRm, FRn		//Packed Add (Modular)
+**	Fnm1 PSUB FRm, FRn		//Packed Sub (Modular)
 **	Fnm2 PMULL FRm, FRn		//Packed Mul (Low Bits)
 **	Fnm3 PMULH FRm, FRn		//Packed Mul (High Bits)
-**	Fnm4 ? FRm, FRn
-**	Fnm5 ? FRm, FRn
+**	Fnm4 PADDS FRm, FRn		//Packed Add (Signed Saturate)
+**	Fnm5 PADDU FRm, FRn		//Packed Add (Unsigned Saturate)
 **	Fnm6 FMOV.S @(R0,Rm), FRn
 **	Fnm7 FMOV.S FRm, @(R0,Rn)
 **	Fnm8 FMOV.S @Rm, FRn
@@ -34,7 +36,7 @@ Instructions
 ***		Fn2D ? FRn
 ***		Fm3D ? FRm
 ***		Fn4D PNEG FRn		//Negate packed values
-***		Fn5D PABS FRn
+***		Fn5D PABS FRn		//Absolute of packed values
 ***		Fn6D ? FRn
 ***		F-7D ?
 ***		Fn8D ? FSTR0 R0, FRn	//MOV R0, FRn
@@ -42,7 +44,7 @@ Instructions
 ***		FnAD PCNVBW FRn		//convert 4x packed bytes to 4x packed words (32->64)
 ***		FnBD PCNVWB FRm		//convert 4x packed words to 4x packed bytes (64->32)
 ***		F-CD -
-***		F-DD -
+***		FiDD PSETMD		//Packed Set Mode
 ***		F-ED / FIPR
 ***		F-FD
 ****			F0FD / FSCA			//Sin/Cos
@@ -61,3 +63,11 @@ Instructions
 ****			FDFD / FTRV2
 ****			FEFD / FSCA			//
 **	FnmE ?
+**      FooF ? (Escape 32 for FPU/SIMD Ops)
+
+PSETMD
+* tvps
+** T: 0=Set VE, PR, and SZ; 1=Set Rounding Mode
+** V: FPSCR.VE: 0=FPU, 1=Vector
+** P: FPSCR.PR
+** S: FPSCR.SZ
