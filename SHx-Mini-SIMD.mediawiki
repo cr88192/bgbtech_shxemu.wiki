@@ -66,8 +66,15 @@ Instructions
 **      FooF ? (Escape 32 for FPU/SIMD Ops)
 
 PSETMD
-* tvps
-** T: 0=Set VE, PR, and SZ; 1=Set Rounding Mode
+* imm4=tvps
+* T=0: Set VE, PR, and SZ
 ** V: FPSCR.VE: 0=FPU, 1=Vector
 ** P: FPSCR.PR
 ** S: FPSCR.SZ
+* T=1: Set FR and RM(0,1)
+** FR is N/A if no alternate bank of FPU registers exists.
+
+Special:
+* "LDS Rm, FPUL; FSTS FPUL, FRn" is super-op "FMOV.S Rm, FRn"
+* "FLDS FRm, FPUL; STS FPUL, Rn" is super-op "FMOV.S FRm, Rn"
+** The contents of FPUL will be undefined if used when FPSCR.VE=1.
