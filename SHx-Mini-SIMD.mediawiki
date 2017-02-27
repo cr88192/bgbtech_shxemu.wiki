@@ -1,8 +1,19 @@
-SIMD Mode would replace the FPU instructions.
+SIMD Mode would optionally replace the FPU instructions.
 
-SZ: Selects 32 or 64-bit vector.
-PR: Selects packed Byte or packed Word.
+Flags
+* FPSCR.SZ: Selects 32 or 64-bit vector.
+** 0=32 bit
+** 1=64 bit
+* FPSCR.PR: Selects packed Byte or packed Word.
+** 0: 4x Packed Bytes (FRn)
+** 1: 4x Packed Word (DRn)
 
+Notes:
+* Packed arithmetic will be modular.
+* Packed byte to packed word conversion will load the byte into the high bits of the word.
+* Packed word to byte conversion will preserve the high bits.
+
+Instructions
 * F---
 **	Fnm0 PADD FRm, FRn		//Packed Add
 **	Fnm1 PSUB FRm, FRn		//Packed Sub
@@ -18,16 +29,16 @@ PR: Selects packed Byte or packed Word.
 **	FnmB FMOV.S FRm, @-Rn
 **	FnmC FMOV FRm, FRn
 **	F--D
-***		Fn0D FSTS FRn
-***		Fm1D FLDS FRm
+***		Fn0D FSTS FPUL, FRn
+***		Fm1D FLDS FRm, FPUL
 ***		Fn2D ? FRn
 ***		Fm3D ? FRm
-***		Fn4D PNEG FRn
+***		Fn4D PNEG FRn		//Negate packed values
 ***		Fn5D PABS FRn
 ***		Fn6D ? FRn
 ***		F-7D ?
-***		Fn8D FLDR0 FRn		//MOV R0, FRn
-***		Fn9D FSTR0 FRn		//MOV FRm, R0
+***		Fn8D ? FSTR0 R0, FRn	//MOV R0, FRn
+***		Fn9D ? FLDR0 FRn, R0	//MOV FRm, R0
 ***		FnAD PCNVBW FRn		//convert 4x packed bytes to 4x packed words (32->64)
 ***		FnBD PCNVWB FRm		//convert 4x packed words to 4x packed bytes (64->32)
 ***		F-CD -
@@ -49,4 +60,4 @@ PR: Selects packed Byte or packed Word.
 ****			FCFD / FSCA			//
 ****			FDFD / FTRV2
 ****			FEFD / FSCA			//
-**	FnmE FMAC FRm, FRn
+**	FnmE ?
