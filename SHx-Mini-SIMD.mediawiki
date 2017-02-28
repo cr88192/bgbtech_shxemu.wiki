@@ -9,6 +9,11 @@ Flags
 * FPSCR.PR: Selects packed Byte or packed Word.
 ** 0: 4x Packed Bytes (FRn)
 ** 1: 4x Packed Word (DRn)
+* FPSCR.RM (if VE=1):
+** 00=Packed Byte or Word
+** 01=Packed Half or Float
+*** Packed half-float mode: 4x half-float in 64 bits.
+*** In packed float mode, operations would apply to a pair of floats.
 
 Notes:
 * Packed arithmetic will be modular.
