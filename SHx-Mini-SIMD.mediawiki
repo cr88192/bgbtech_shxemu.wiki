@@ -46,8 +46,10 @@ Instructions
 ***		F-7D ?
 ***		Fn8D ? FSTR0 R0, FRn	//MOV R0, FRn
 ***		Fn9D ? FLDR0 FRn, R0	//MOV FRm, R0
-***		FnAD PCNVBW FRn		//convert 4x packed bytes to 4x packed words (32->64)
-***		FnBD PCNVWB FRm		//convert 4x packed words to 4x packed bytes (64->32)
+***		FnAD PCNVBW FPUL, FRn	//convert 4x packed bytes to 4x packed words (32->64)
+****			FnAD PCNVHF	//Convert 2x Half to 2x Float
+***		FnBD PCNVWB FRm, FPUL	//convert 4x packed words to 4x packed bytes (64->32)
+****			FnBD PCNVFH	//Convert 2x Float to 2x Half
 ***		F-CD -
 ***		FiDD PSETMD		//Packed Set Mode
 ***		F-ED / FIPR
