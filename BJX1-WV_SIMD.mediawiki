@@ -2,6 +2,8 @@ Possible More-powerful SIMD for the BJX1 ISA.
 * Will add 16x 128-bit vector registers (XR0..XR15).
 ** May be paired as 8x 256-bit vector registers (YR0..YR7).
 * Packed Byte, Word, Long, Float, Double
+* FPUL register is extended to a context-dependent size
+
 
 VV (Arith):
 * wwtttrrr
@@ -10,25 +12,44 @@ VV (Arith):
 ** ww=10: 128 (XRn)
 ** ww=11: 256 (YRn)
 ** tt=000: Pack Byte
-** tt=001: Pack Word
-** tt=010: Pack Long
-** tt=011: Resv
-** tt=100: Pack Half
+** tt=010: Pack Word
+** tt=100: Pack Long
+** tt=110: Resv
+** tt=001: Resv
+** tt=011: Pack Half
 ** tt=101: Pack Float
-** tt=110: Pack Double
-** tt=111: Resv
+** tt=111: Pack Double
 
 VV (PMOV):
 * wwrrwwrr
 
-Instructions
+VV (PSHUF):
+* wwttmmmm
+** tt=00: Byte
+** tt=01: Word/Half
+** tt=10: Long/Float
+** tt=11: Double
+* mmmm=Shuffle Register
+** 2-elem: 2x 2b
+** 4-elem: 4x 2b (8-bit)
+** 8-elem: 8x 3b (24-bit)
+** 16-elem: 16x 4b (64-bit; register pair for 32-bit)
+
+Non-extended Instructions
+* Will function as in Mini-SIMD
+* rm=10: XRn/YRn: 4xPL/2xPQ | 8xPL/4xPQ
+* rm=11: XRn/YRn: 4xPF/2xPD | 8xPF/4xPD
+
+Instructions (Extended)
 * F---
-**	8Evv-Fnm0 PADD FRm, FRn		//Packed Add (Modular)
-**	8Evv-Fnm1 PSUB FRm, FRn		//Packed Sub (Modular)
-**	8Evv-Fnm2 PMULL FRm, FRn		//Packed Mul (Low Bits)
-**	8Evv-Fnm3 PMULH FRm, FRn		//Packed Mul (High Bits)
-**	8Evv-Fnm4 PADDS FRm, FRn		//Packed Add (Signed Saturate)
-**	8Evv-Fnm5 PADDU FRm, FRn		//Packed Add (Unsigned Saturate)
+**	8Evv-Fnm0 PADD FRm, FRn			//Packed Add (I=Modular)
+**	8Evv-Fnm1 PSUB FRm, FRn			//Packed Sub (I=Modular)
+**	8Evv-Fnm2 PMULL FRm, FRn		//I: Packed Mul (Low Bits)
+***	8Evv-Fnm2 PFMUL FRm, FRn		//F: Packed Float Mul
+**	8Evv-Fnm3 PMULH FRm, FRn		//I: Packed Mul (High Bits)
+***	8Evv-Fnm3 PFDIV FRm, FRn		//F: Packed Float Div
+**	8Evv-Fnm4 PADDS FRm, FRn		//I: Packed Add (Signed Saturate)
+**	8Evv-Fnm5 PADDU FRm, FRn		//I: Packed Add (Unsigned Saturate)
 **	8Evv-Fnm6 PMOV.S @(R0,Rm), FRn
 **	8Evv-Fnm7 PMOV.S FRm, @(R0,Rn)
 **	8Evv-Fnm8 PMOV.S @Rm, FRn
@@ -37,23 +58,21 @@ Instructions
 **	8Evv-FnmB PMOV.S FRm, @-Rn
 **	8Evv-FnmC PMOV FRm, FRn
 **	F--D
-***		Fn0D FSTS FPUL, FRn
-***		Fm1D FLDS FRm, FPUL
-***		Fn2D ? FRn
-***		Fm3D ? FRm
-***		Fn4D PNEG FRn		//Negate packed values
-***		Fn5D PABS FRn		//Absolute of packed values
-***		Fn6D ? FRn
-***		F-7D ?
-***		Fn8D ? FSTR0 R0, FRn	//MOV R0, FRn
-***		Fn9D ? FLDR0 FRn, R0	//MOV FRm, R0
-***		FnAD PCNVBW FPUL, FRn	//convert 4x packed bytes to 4x packed words (32->64)
-****		  FnAD PCNVHF FPUL, FRn	//Convert 2x Half to 2x Float
-***		FnBD PCNVWB FRm, FPUL	//convert 4x packed words to 4x packed bytes (64->32)
-****		  FnBD PCNVFH FRm, FPUL	//Convert 2x Float to 2x Half
-***		F-CD -
-***		FiDD PSETMD		//Packed Set Mode
-***		F-ED / FIPR
+***		8Evv-Fn0D PSTS FPUL, FRn
+***		8Evv-Fm1D PLDS FRm, FPUL
+***		8Evv-Fn2D ? FRn
+***		8Evv-Fm3D ? FRm
+***		8Evv-Fn4D PNEG FRn		//Negate packed values
+***		8Evv-Fn5D PABS FRn		//Absolute of packed values
+***		8Evv-Fn6D ? FRn
+***		8Evv-Fn7D PSHUF
+***		8Evv-Fn8D ?
+***		8Evv-Fn9D ?
+***		8Evv-FnAD PCNVBW FPUL, FRn	//packed convert
+***		8Evv-FnBD PCNVWB FRm, FPUL	//packed convert
+***		8Evv-F-CD -
+***		8Eii-FiDD PSETMD	//Packed Set Mode (Ext/Resv)
+***		8Evv-FnED PDDPR		//Packed Dot Product
 ***		F-FD
 ****			F0FD / FSCA			//Sin/Cos
 ****			F1FD / FTRV2
