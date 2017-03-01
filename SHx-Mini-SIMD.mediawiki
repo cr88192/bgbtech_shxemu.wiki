@@ -19,6 +19,8 @@ Flags
 ** 01=Packed Half or Float
 *** Packed half-float mode: 4x half-float in 64 bits.
 *** In packed float mode, operations would apply to a pair of floats.
+** 10=Resv, WV-SIMD
+** 11=Resv, WV-SIMD
 
 Notes:
 * Packed arithmetic will be modular.
