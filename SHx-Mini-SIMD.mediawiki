@@ -1,7 +1,7 @@
 Possible: Small and Special-Purpose SIMD Extension
 * Will only do 32 and 64-bit vectors.
 * Not really intended for normal CPU use-cases.
-** Possible, more-powerful SIMD [[SHx-WV_SIMD]]
+** Possible, more-powerful SIMD [[BJX1-WV_SIMD]]
 
 SIMD Mode would optionally replace the FPU instructions.
 * Possibly, the use of SIMD will be set via a VE bit in FPSCR.
