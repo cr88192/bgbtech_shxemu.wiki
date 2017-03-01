@@ -43,16 +43,16 @@ Instructions
 **	FnmB FMOV.S FRm, @-Rn
 **	FnmC FMOV FRm, FRn
 **	F--D
-***		Fn0D FSTS FPUL, FRn
-***		Fm1D FLDS FRm, FPUL
-***		Fn2D ? FRn
-***		Fm3D ? FRm
+***		Fn0D FSTS FPUL, FRn	//Move FPUL to FRn
+***		Fm1D FLDS FRm, FPUL	//Move FRm to FPUL
+***		Fn2D PFLOAT FPUL, FRn	//Packed Word to Half
+***		Fm3D PFTRC FRm, FPUL	//Packed Half to Word
 ***		Fn4D PNEG FRn		//Negate packed values
 ***		Fn5D PABS FRn		//Absolute of packed values
 ***		Fn6D ? FRn
-***		F-7D ?
-***		Fn8D ? FSTR0 R0, FRn	//MOV R0, FRn
-***		Fn9D ? FLDR0 FRn, R0	//MOV FRm, R0
+***		Fn7D PSHUF R0, FRn	//Shuffle (R0=Mask)
+***		Fn8D ? 
+***		Fn9D ? 
 ***		FnAD PCNVBW FPUL, FRn	//convert 4x packed bytes to 4x packed words (32->64)
 ****		  FnAD PCNVHF FPUL, FRn	//Convert 2x Half to 2x Float
 ***		FnBD PCNVWB FRm, FPUL	//convert 4x packed words to 4x packed bytes (64->32)
