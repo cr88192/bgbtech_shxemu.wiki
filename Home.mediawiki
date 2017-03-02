@@ -1,3 +1,13 @@
 Welcome to the bgbtech_shxemu wiki!
 
 [[ConGFX0|Console Graphics Escapes]]
+
+[[SH-ISA|SuperH ISA]]
+
+Possible:
+* [[SH-BJX1-ISA|Extended SuperH ISA]]
+** Adds 32 and 64 bit I-Forms.
+* [[SHx-Mini-SIMD|Simplistic SIMD Extension for SH and BJX1]]
+** More intended as a special-case extension than for general use.
+* [[BJX1-WV_SIMD|Possible BJX1 Extension for 128-bit SIMD]]
+** Will not be part of the core ISA for BJX1.
