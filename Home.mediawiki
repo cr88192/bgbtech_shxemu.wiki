@@ -1,4 +1,5 @@
-Welcome to the bgbtech_shxemu wiki!
+SHx Emu: Emulator intended mostly for SH2 and SH4, may add some extensions (TBD).
+
 
 [[ConGFX0|Console Graphics Escapes]]
 
@@ -7,6 +8,7 @@ Welcome to the bgbtech_shxemu wiki!
 Possible:
 * [[SH-BJX1-ISA|BJX1: Extended SuperH ISA]]
 ** Adds 32 and 64 bit I-Forms.
+** Aims to retain backwards compatibility with SH4.
 * [[SHx-Mini-SIMD|Simplistic SIMD Extension for SH and BJX1]]
 ** More intended as a special-case extension than for general use.
 * [[BJX1-WV_SIMD|Possible BJX1 Extension for 128-bit SIMD]]
