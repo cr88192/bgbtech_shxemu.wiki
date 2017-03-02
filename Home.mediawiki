@@ -5,7 +5,7 @@ Welcome to the bgbtech_shxemu wiki!
 [[SH-ISA|SuperH ISA]]
 
 Possible:
-* [[SH-BJX1-ISA|Extended SuperH ISA]]
+* [[SH-BJX1-ISA|BJX1: Extended SuperH ISA]]
 ** Adds 32 and 64 bit I-Forms.
 * [[SHx-Mini-SIMD|Simplistic SIMD Extension for SH and BJX1]]
 ** More intended as a special-case extension than for general use.
