@@ -3,7 +3,7 @@ BGBCC SH ABI (32-bit)
 
 SH ABI (64-bit)
 * The 64-bit ABI will be very similar.
-
+* Registers will be 64-bit, and register pairs may pass 128 bits.
 
 
 Data Representation:
