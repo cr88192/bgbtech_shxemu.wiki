@@ -1,3 +1,4 @@
+== SH-2 ==
 SH-2 Memory Map:
 *    0000_0000..0000_FFFF: SRAM
 *    0080_0000..00FF_FFFF: VRAM
@@ -7,12 +8,23 @@ SH-2 Memory Map:
 
 SH-2 always uses a physical memory map.
 
+Canonically, the SH-2 has a 29 bit (repeating) address space, but this emulator currently uses a 32-bit space.
+Could address this, but the currently used code doesn't seem to notice.
+
+
+== SH-4 ==
 
 Memory Map (SH-4, Physical):
 *    0080_0000..00FF_FFFF: VRAM
-*    0BCD_0000..0BCD_FFFF: MMIO (Memory Mapped IO, UART/GPIO)
+*    0BCD_0000..0BCD_FFFF: MMIO ('BCD' Memory Mapped IO, UART/GPIO)
 *    0C00_0000..17FF_FFFF: DRAM
-*    FF00_0000..FF00_FFFF: MMREG (Memory Mapped Registers)
+*    1F00_0000..1FFF_FFFF: MMREG (Memory Mapped Registers)
+*    FF00_0000..FFFF_FFFF: MMREG (Memory Mapped Registers)
+
+The SH-4 uses 29 bit physical addressing.
+
+As a result, the same region of memory may be accessed via multiple addresses with (theoretically) different properties.
+* Because this is emulated though, there isn't much real effect here ATM, it will simply mask off the address.
 
 Memory Map (SH-4, Logical):
 *	0000_0000..7FFF_FFFF: User Memory, Uses MMU
@@ -20,13 +32,16 @@ Memory Map (SH-4, Logical):
 *	A000_0000..BFFF_FFFF: Privledged, Physical, No-Cache
 *	C000_0000..DFFF_FFFF: Privledged, Uses MMU
 *	E000_0000..FFFF_FFFF: Privledged, Used internally by CPU
+**	This block is special in that features may be accessed here that are unreachable in the other areas.
 
-VRAM (Accessed as DWord values, Relative):
+Emulator VRAM (Accessed as DWord values, Relative):
 * 00_0000 .. FE_FFFF: Framebuffer
 * FF_0000 .. FF_7FFF: Console Buffer
 * FF_8000 .. FF_03FF: Registers
 
-MMIO (Accessed as DWord values, Relative):
+There is a secondary VRAM region for the emulated graphics chipset and GPU ( [[Video Registers]] ).
+
+BCD MMIO (Accessed as DWord values, Relative):
 *	0000: GPIO Control
 *	0004: GPIO Data
 *	..
