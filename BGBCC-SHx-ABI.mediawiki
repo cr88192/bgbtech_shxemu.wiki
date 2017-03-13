@@ -54,9 +54,7 @@ Structure Passing
 Code may exist in one of several address modes:
 * Absolute: Code is to be loaded at an absolute address.
 ** Loading at a different address will require rebasing.
-* PIC: Code is loaded at an arbitrary address, and linkage is via a GOT.
+* PIC: Code may be loaded at an arbitrary address, and linkage is via a GOT.
 
-The BGBCC SH backend may primarily use a modified PE/COFF.
-* Will support the use of PIC mode and a GOT.
-* Will drop the use of Windows-specific structures.
-** Some will be canonically replaced by the use of ExWAD.
+Executable Format:
+* Likely either modified PE/COFF or ELF.
