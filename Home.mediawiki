@@ -1,10 +1,12 @@
 SHx Emu: Emulator intended mostly for SH2 and SH4, may add some extensions (TBD).
 
-[[Memory Map]]
+Arch:
+* [[Memory Map]]
+* [[SH-ISA|SuperH ISA]]
 
-[[ConGFX0|Console Graphics Escapes]]
-
-[[SH-ISA|SuperH ISA]]
+Graphics:
+* [[ConGFX0|Console Graphics Escapes]]
+* [[Video Registers]]
 
 Possible:
 * [[SH-BJX1-ISA|BJX1: Extended SuperH ISA]]
