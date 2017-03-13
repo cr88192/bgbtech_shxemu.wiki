@@ -1,5 +1,6 @@
 SHx Emu: Emulator intended mostly for SH2 and SH4, may add some extensions (TBD).
 
+[[Memory Map]]
 
 [[ConGFX0|Console Graphics Escapes]]
 
