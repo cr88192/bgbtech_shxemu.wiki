@@ -1,14 +1,22 @@
-BGBCC SH ABI (32-bit)
+BGBCC SHx ABI (32-bit)
 * Will be similar to the standard SH ABI, but may deviate on some points.
-
-SH ABI (64-bit)
-* The 64-bit ABI will be very similar.
-* Registers will be 64-bit, and register pairs may pass 128 bits.
-
-
-Data Representation:
-* Data may be either big-endian or little-endian.
 * 64-bit members will have 32-bit alignment.
+
+BJX1 ABIs
+* The ABI will come in several variants: 32-bit, 64-bit, and 32/64.
+** The 32-bit ABI will be equivalent to the SHx ABI.
+** The 64-bit ABI will assume 64-bit operation and registers.
+** The 32/64 bit ABI, will be done as in the 32-bit ABI, but with indeterminate register size.
+*** Code is to be generated to deal with operating either in 32 or 64 bit mode.
+* 64-bit members will have 32-bit alignment in 32 and 32/64 mode.
+** The compiler may warn in 32/64 mode if alignment results in a different layout from 64-bit mode.
+
+BJX1 ABI (64-bit)
+* The 64-bit ABI will be very similar to the SHx 32-bit ABI.
+* Registers will be 64-bit, and register pairs may pass 128 bits.
+* Data may be either big-endian or little-endian.
+* 64-bit structure members will have 64-bit alignment.
+* In other cases, only 32-bit alignment is required for 64-bit values.
 
 Register Use:
 * R0/R1: Scratch, Return Value A/B
@@ -41,3 +49,14 @@ Structure Passing
 * If it is over 8 bytes, it will be passed by reference.
 * Mixed or integer only structs are passed in integer registers.
 * Float or double only structs are passed in float registers.
+
+
+Code may exist in one of several address modes:
+* Absolute: Code is to be loaded at an absolute address.
+** Loading at a different address will require rebasing.
+* PIC: Code is loaded at an arbitrary address, and linkage is via a GOT.
+
+The BGBCC SH backend may primarily use a modified PE/COFF.
+* Will support the use of PIC mode and a GOT.
+* Will drop the use of Windows-specific structures.
+** Some will be canonically replaced by the use of ExWAD.
