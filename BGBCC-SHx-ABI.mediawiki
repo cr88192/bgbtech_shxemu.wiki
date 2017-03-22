@@ -58,3 +58,4 @@ Code may exist in one of several address modes:
 
 Executable Format:
 * Likely either modified PE/COFF or ELF.
+* Nominal will be ELF.
