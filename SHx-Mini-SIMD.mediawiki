@@ -105,19 +105,19 @@ Special:
 ** The contents of FPUL will be undefined if used when FPSCR.VE=1.
 
 PSHUFI
-* 0: XZYW
-* 1: YXZW
-* 2: YZXW
-* 3: ZXYW
-* 4: ZYXW
-* 5: XYWZ
+* 0: XYWZ
+* 1: XZYW
+* 2: YXZW
+* 3: YZXW
+* 4: ZXYW
+* 5: ZYXW
 * 6: XXXX
 * 7: YYYY
-* 8: ZZZZ
-* 9: WWWW
-* 10: WXYZ
-* 11: WXZY
-* 12: WYXZ
-* 13: WYZX
-* 14: WZXY
-* 15: WZYX
+* 8: WXYZ
+* 9: WXZY
+* 10: WYXZ
+* 11: WYZX
+* 12: WZXY
+* 13: WZYX
+* 14: ZZZZ
+* 15: WWWW
