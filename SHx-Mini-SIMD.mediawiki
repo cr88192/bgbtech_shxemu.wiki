@@ -7,6 +7,15 @@ SIMD Mode would optionally replace the FPU instructions.
 * Possibly, the use of SIMD will be set via a VE bit in FPSCR.
 * Rounding mode may select between variants of operations.
 
+FPSCR bits:
+* 0000_0003: RM		//Rounding Mode
+* 0004_0000: DN		//Denormalization Mode
+* 0008_0000: PR		//Precision
+* 0010_0000: SZ		//Load/Store Size
+* 0020_0000: FR		//Float Register Bank
+* 0040_0000: SW0	//Swap 0
+* 0080_0000: SW1	//Swap 1
+
 Flags
 * FPSCR.SZ: Selects 32 or 64-bit vector.
 ** 0=32 bit
@@ -21,6 +30,8 @@ Flags
 *** In packed float mode, operations would apply to a pair of floats.
 ** 10=Resv, WV-SIMD
 ** 11=Resv, WV-SIMD
+* FPSCR.SW0
+** Swap Low/High DWords on load/store.
 
 Notes:
 * Packed arithmetic will be modular.
@@ -51,15 +62,15 @@ Instructions
 ***		Fn5D PABS FRn		//Absolute of packed values
 ***		Fn6D ? FRn
 ***		Fn7D PSHUF R0, FRn	//Shuffle (R0=Mask)
-***		Fn8D ? 
-***		Fn9D ? 
+***		Fn8D PCNVBH FPUL, FRn	//convert 4x packed bytes to 4x packed half (32->64) 
+***		Fn9D PCNVHB FRm, FPUL	//convert 4x packed half to 4x packed bytes (64->32)
 ***		FnAD PCNVBW FPUL, FRn	//convert 4x packed bytes to 4x packed words (32->64)
 ****		  FnAD PCNVHF FPUL, FRn	//Convert 2x Half to 2x Float
 ***		FnBD PCNVWB FRm, FPUL	//convert 4x packed words to 4x packed bytes (64->32)
 ****		  FnBD PCNVFH FRm, FPUL	//Convert 2x Float to 2x Half
-***		F-CD -
+***		FiCD PSHUFI		//Shuffle Imm
 ***		FiDD PSETMD		//Packed Set Mode
-***		F-ED / FIPR
+***		FnED PDDPR		//Packed Dot Product
 ***		F-FD
 ****			F0FD / FSCA			//Sin/Cos
 ****			F1FD / FTRV2
@@ -92,3 +103,21 @@ Special:
 * "LDS Rm, FPUL; FSTS FPUL, FRn" is super-op "FMOV.S Rm, FRn"
 * "FLDS FRm, FPUL; STS FPUL, Rn" is super-op "FMOV.S FRm, Rn"
 ** The contents of FPUL will be undefined if used when FPSCR.VE=1.
+
+PSHUFI
+* 0: XZYW
+* 1: YXZW
+* 2: YZXW
+* 3: ZXYW
+* 4: ZYXW
+* 5: XYWZ
+* 6: XXXX
+* 7: YYYY
+* 8: ZZZZ
+* 9: WWWW
+* 10: WXYZ
+* 11: WXZY
+* 12: WYXZ
+* 13: WYZX
+* 14: WZXY
+* 15: WZYX
