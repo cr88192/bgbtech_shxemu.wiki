@@ -1,0 +1,60 @@
+Fast MMU:
+* Simplified MMU used by the the emulator and by BJX1.
+* For 32-bit mode, this MMU uses a 2 level page-table.
+
+Registers (32 bit Mode Only):
+* 1F00_0000: PTEH (Page Table Entry High)
+** Not used by FMMU
+* 1F00_0004: PTEL (Page Table Entry Low)
+** Not used by FMMU
+* 1F00_0008: TTB (Translation Table Base)
+** Used as the address of the active page table.
+* 1F00_000C: TEA (Translation Table Address)
+** Used on page faults, holds virtual address of faulted instruction.
+* 1F00_0010: MMUCR (MMU Control Register)
+** MMU Control Bits
+
+MMUCR:
+* Bit 0: AT (Address Translation Enabled)
+** Turns on address translation via a page table.
+* Bit 2: TLB Invalidate
+** Setting this bit will trigger the TLB to be flushed.
+* Bit 8: SV (Single Virtual Address Mode)
+** Serves mostly as a TLB policy hint in FMMU.
+* All other bits reserved/undefined in FMMU.
+
+TTB:
+* Bits 0..11: Reserved
+* Bits 12..31: Physical Page Address (of Page Table Directory)
+
+Page Table:
+* The Page Table Directory will consist of 1024 32-bit Page Directory Entries (PDE's).
+** Each PDE will hold the physical address of a Page Table page, and will follow the same basic format as a PTE.
+* Each Page Table will consist of 1024 32-bit Page Table Entries (PTE's).
+** Each PTE will give the physical address of a data page.
+** Not all entries need to be valid.
+
+PDE/PTE:
+* Bit 0: WT (Write Through)
+* Bit 1: SH (Share Status)
+** Indicates if a page is shared between multiple processes.
+* Bit 2: D (Dirty)
+** Set if a page's contents have been modified.
+* Bit 3: C (Cacheable)
+* Bit 4: SZ0 (Size Bit 0)
+* Bit 5: PRW (Write Enable)
+** Page may be written to.
+* Bit 6: PRU (User Accessible)
+** Page can be accessed in user mode.
+* Bit 7: SZ1 (Size Bit 1)
+* Bit 8: V (Valid)
+** Indicates an entry actually pointing at a page.
+* Bit 9: PRNX (Non-Executable)
+** Set if a page may not contain executable code.
+* Bit 10..11: Reserved
+* Bit 12..31: PPN (Physical Page Number)
+
+SZ0/SZ1:
+* In PTEs, these may only be set as (SZ0=1,SZ1=0), Indicating 4kB pages.
+* In PDEs, these may be set as (SZ0=1,SZ1=1), Indicating 4MB pages (possible).
+
