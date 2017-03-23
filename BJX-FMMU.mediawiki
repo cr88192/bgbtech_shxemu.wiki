@@ -40,7 +40,7 @@ PDE/PTE:
 ** Indicates if a page is shared between multiple processes.
 * Bit 2: D (Dirty)
 ** May be set if a page's contents have been modified.
-** Probably not automatic, but left for use by page fault handlers.
+** Probably not updated automatically, but left for use by page fault handlers.
 * Bit 3: C (Cacheable)
 * Bit 4: SZ0 (Size Bit 0)
 * Bit 5: PRW (Write Enable)
@@ -52,7 +52,8 @@ PDE/PTE:
 ** Indicates an entry actually pointing at a page.
 * Bit 9: PRNX (Non-Executable)
 ** Set if a page may not contain executable code.
-* Bit 10..11: Reserved (Maybe leave for use by PF handler).
+* Bit 10: User Bit 1 (For use by OS)
+* Bit 11: User Bit 2 (For use by OS)
 * Bit 12..31: PPN (Physical Page Number)
 
 SZ0/SZ1:
