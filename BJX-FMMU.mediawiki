@@ -5,7 +5,7 @@ Fast MMU:
 ** Use of LDTLB is undefined.
 
 Registers (32 bit Mode Only):
-* Located at a base of 1F00_0000 or FF00_0000.
+* Located at a physical base address of 1F00_0000 or FF00_0000.
 * FF00_0000: PTEH (Page Table Entry High)
 ** Currently not used by FMMU
 * FF00_0004: PTEL (Page Table Entry Low)
@@ -55,7 +55,8 @@ PDE/PTE:
 * Bit 5: PR.W (Write Enable)
 ** Page may be written to.
 * Bit 6: PR.U (User Accessible)
-** Page can be accessed in user mode.
+** 0=Page only accessible in supervisor mode.
+** 1=Page can be accessed in user mode.
 * Bit 7: SZ1 (Size Bit 1)
 * Bit 8: V (Present/Valid)
 ** Indicates an entry actually pointing at a page.
@@ -75,3 +76,10 @@ SZ0/SZ1:
 ** Possible: Reassign SZ0 as PR.X (Execute?)
 *** Clearing this bit would mark a non-executable page.
 *** SZ1 would then be renamed SZ.
+
+Address Ranges (with MMU enabled):
+* 0000_0000 .. 7FFF_FFFF: Translated via page tables (2GB).
+* 8000_0000 .. 9FFF_FFFF: Retains physical addressing.
+* A000_0000 .. BFFF_FFFF: Retains physical addressing.
+* C000_0000 .. DFFF_FFFF: Translated via the MMU (512MB).
+* E000_0000 .. FFFF_FFFF: Reserved for processor/chipset.
