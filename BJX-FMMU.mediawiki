@@ -50,7 +50,7 @@ PDE/PTE:
 * Bit 7: SZ1 (Size Bit 1)
 * Bit 8: V (Valid)
 ** Indicates an entry actually pointing at a page.
-* Bit 9: PRNX (Non-Executable)
+* Bit 9: Possible PRNX (Non-Executable)
 ** Set if a page may not contain executable code.
 * Bit 10: User Bit 1 (For use by OS)
 * Bit 11: User Bit 2 (For use by OS)
