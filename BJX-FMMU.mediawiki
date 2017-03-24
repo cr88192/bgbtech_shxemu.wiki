@@ -77,9 +77,19 @@ SZ0/SZ1:
 *** Clearing this bit would mark a non-executable page.
 *** SZ1 would then be renamed SZ.
 
-Address Ranges (with MMU enabled):
+Virtual Address Ranges (with MMU enabled):
 * 0000_0000 .. 7FFF_FFFF: Translated via page tables (2GB).
 * 8000_0000 .. 9FFF_FFFF: Retains physical addressing.
 * A000_0000 .. BFFF_FFFF: Retains physical addressing.
 * C000_0000 .. DFFF_FFFF: Translated via the MMU (512MB).
 * E000_0000 .. FFFF_FFFF: Reserved for processor/chipset.
+
+Physical Address Space:
+* 29 bit, same as before.
+* 32 bit, mostly the same.
+** Pages may be assigned up to 4GB.
+** MMU Registers may only accessed via the FF00_0000 base.
+** 0000_0000 .. 1FFF_FFFF: Maps the same as in 29 bit mode.
+** 2000_0000 .. 9FFF_FFFF: Additional DRAM.
+** A000_0000 .. DFFF_FFFF: MMIO.
+** E000_0000 .. FFFF_FFFF: Reserved for processor/chipset.
