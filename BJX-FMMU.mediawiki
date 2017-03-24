@@ -1,6 +1,7 @@
 Fast MMU:
 * Simplified MMU used by the the emulator and by BJX1.
-* For 32-bit mode, this MMU uses a 2 level page-table.
+* For 32-bit mode, this MMU uses a 2 level page-table with 32-bit entires.
+** Alternate mode could be a 3-level table with 64-bit entries.
 * Note that internal cache or TLB structures are not accessible with FMMU.
 ** Use of LDTLB is undefined.
 
@@ -26,18 +27,30 @@ MMUCR:
 ** Serves mostly as a TLB policy hint in FMMU.
 * All other bits reserved/undefined in FMMU.
 
-TTB:
-* Bits 0..11: Reserved
+TTB (2-level):
+* Bits 0..11: Reserved (Zeroed)
 * Bits 12..31: Physical Page Address (of Page Table Directory)
 
-Page Table:
+TTB (3-level):
+* Bit 0: Set to indicate use of 64-bit PTE's
+* Bit 1: Page Address is shifted right by 8 bits.
+* Bits 2..3: Reserved (Zeroed)
+* Bits 4..31: Physical Page Address (of Page Table Directory)
+
+Page Table (32-bit PTE):
 * The Page Table Directory will consist of 1024 32-bit Page Directory Entries (PDE's).
 ** Each PDE will hold the physical address of a Page Table page, and will follow the same basic format as a PTE.
 * Each Page Table will consist of 1024 32-bit Page Table Entries (PTE's).
 ** Each PTE will give the physical address of a data page.
 ** Not all entries need to be valid.
 
-PDE/PTE:
+Page Table (64-bit PTE):
+* The Page Table Directory will consist of 512 64-bit Page Directory Entries (PDE's).
+* Each Page Table will consist of 512 64-bit Page Table Entries (PTE's).
+* The top level will be a Page-Directory-Directory Table
+** It will contain 4 entries (PDDE's) using the same format as PDE's.
+
+PDE/PTE (32 bit):
 * Bit 0: WT (Write Through)
 ** 0=Copy Back
 ** 1=Write Through
@@ -69,9 +82,17 @@ PDE/PTE:
 * Bit 11: User Bit 3 (For use by OS)
 * Bit 12..31: PPN (Physical Page Number)
 
+PDE/PTE (64 bit):
+* Bits 0..31: Same as 32-bit PTE.
+* Bits 32..55: Reserved for Extended Physical Address
+* Bits 56..63: Reserved
+
 SZ0/SZ1:
 * In PTEs, these may only be set as (SZ0=1,SZ1=0), Indicating 4kB pages.
-* In PDEs, these may be set as (SZ0=1,SZ1=1), Indicating 4MB pages (possible).
+* In PDEs, these may be set as (SZ0=1,SZ1=1), Indicating 2MB/4MB pages (possible).
+** Will be 4MB with 32 bit PTEs.
+** Will be 2MB with 64 bit PTEs.
+** Low order bits of the page number are reserved and are to be set to 0.
 * All other combinations are reserved.
 ** Possible: Reassign SZ0 as PR.X (Execute?)
 *** Clearing this bit would mark a non-executable page.
