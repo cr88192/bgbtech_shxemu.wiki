@@ -88,8 +88,9 @@ Physical Address Space:
 * 29 bit, same as before.
 * 32 bit, mostly the same.
 ** Pages may be assigned up to 4GB.
+*** Accessing memory beyond the 512MB mark requires using the MMU.
 ** MMU Registers may only accessed via the FF00_0000 base.
-** 0000_0000 .. 1FFF_FFFF: Maps the same as in 29 bit mode.
+** 0000_0000 .. 1FFF_FFFF: Maps to the same addresses as in 29 bit mode.
 ** 2000_0000 .. 9FFF_FFFF: Additional DRAM.
 ** A000_0000 .. DFFF_FFFF: MMIO.
 ** E000_0000 .. FFFF_FFFF: Reserved for processor/chipset.
