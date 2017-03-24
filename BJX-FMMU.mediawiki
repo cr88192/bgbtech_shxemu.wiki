@@ -124,16 +124,14 @@ Physical Address Space:
 === BJX1 64 Bit ===
 
 Registers (64 bit Mode Only):
-* 80_0000_0000: PTEH (Page Table Entry High)
-** Currently not used by FMMU
-* 80_0000_0008: PTEL (Page Table Entry Low)
-** Currently not used by FMMU
-* 80_0000_0010: TTB (Translation Table Base)
+* 80_0000_0000: TTB (Translation Table Base)
 ** Used as the address of the active page table.
-* 80_0000_0018: TEA (Translation Table Address)
+* 80_0000_0008: TEA (Translation Table Address)
 ** Used on page faults, holds virtual address of faulted access.
-* 80_0000_0020: MMUCR (MMU Control Register)
+* 80_0000_0010: MMUCR (MMU Control Register)
 ** MMU Control Bits
+* 80_0000_0018: PTEL (Page Table Entry Low)
+** Currently not used by FMMU
 
 Virtual Address Space (MMUCR.AT=0)
 * Maps directly to physical.
