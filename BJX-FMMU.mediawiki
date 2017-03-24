@@ -1,17 +1,20 @@
 Fast MMU:
 * Simplified MMU used by the the emulator and by BJX1.
 * For 32-bit mode, this MMU uses a 2 level page-table.
+* Note that internal cache or TLB structures are not accessible with FMMU.
+** Use of LDTLB is undefined.
 
 Registers (32 bit Mode Only):
-* 1F00_0000: PTEH (Page Table Entry High)
-** Not used by FMMU
-* 1F00_0004: PTEL (Page Table Entry Low)
-** Not used by FMMU
-* 1F00_0008: TTB (Translation Table Base)
+* Located at a base of 1F00_0000 or FF00_0000.
+* FF00_0000: PTEH (Page Table Entry High)
+** Currently not used by FMMU
+* FF00_0004: PTEL (Page Table Entry Low)
+** Currently not used by FMMU
+* FF00_0008: TTB (Translation Table Base)
 ** Used as the address of the active page table.
-* 1F00_000C: TEA (Translation Table Address)
-** Used on page faults, holds virtual address of faulted instruction.
-* 1F00_0010: MMUCR (MMU Control Register)
+* FF00_000C: TEA (Translation Table Address)
+** Used on page faults, holds virtual address of faulted access.
+* FF00_0010: MMUCR (MMU Control Register)
 ** MMU Control Bits
 
 MMUCR:
@@ -36,26 +39,39 @@ Page Table:
 
 PDE/PTE:
 * Bit 0: WT (Write Through)
+** 0=Copy Back
+** 1=Write Through
 * Bit 1: SH (Share Status)
 ** Indicates if a page is shared between multiple processes.
+** 0=Local to a given process.
+** 1=Shared between processes.
 * Bit 2: D (Dirty)
 ** May be set if a page's contents have been modified.
-** Probably not updated automatically, but left for use by page fault handlers.
 * Bit 3: C (Cacheable)
+** 0=Non-Cacheable
+** 1=Cacheable
 * Bit 4: SZ0 (Size Bit 0)
-* Bit 5: PRW (Write Enable)
+** Possible: PR.X (Execute Enable)
+* Bit 5: PR.W (Write Enable)
 ** Page may be written to.
-* Bit 6: PRU (User Accessible)
+* Bit 6: PR.U (User Accessible)
 ** Page can be accessed in user mode.
 * Bit 7: SZ1 (Size Bit 1)
-* Bit 8: V (Valid)
+* Bit 8: V (Present/Valid)
 ** Indicates an entry actually pointing at a page.
-* Bit 9: Possible PRNX (Non-Executable)
-** Set if a page may not contain executable code.
-* Bit 10: User Bit 1 (For use by OS)
-* Bit 11: User Bit 2 (For use by OS)
+** 0=Entry is not present or not valid.
+*** If 0, then attempts to access this page should fault.
+*** All other bits are undefined, and may be used by the OS.
+** 1=Entry is present and (should be) valid.
+* Bit 9: User Bit 1 (For use by OS)
+* Bit 10: User Bit 2 (For use by OS)
+* Bit 11: User Bit 3 (For use by OS)
 * Bit 12..31: PPN (Physical Page Number)
 
 SZ0/SZ1:
 * In PTEs, these may only be set as (SZ0=1,SZ1=0), Indicating 4kB pages.
 * In PDEs, these may be set as (SZ0=1,SZ1=1), Indicating 4MB pages (possible).
+* All other combinations are reserved.
+** Possible: Reassign SZ0 as PR.X (Execute?)
+*** Clearing this bit would mark a non-executable page.
+*** SZ1 would then be renamed SZ.
