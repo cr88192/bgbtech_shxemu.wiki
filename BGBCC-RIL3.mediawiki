@@ -7,6 +7,10 @@ Header:
 * BYTE resv2;
 * BYTE resv3;
 
+The header is directly followed by instructions, which proceed until the end of the file.
+
+=== Values ===
+
 UVLI:
 * 0x00000000..0x0000007F	0xxx-xxxx
 * 0x00000080..0x00003FFF	10xx-xxxx xxxx-xxxx
@@ -51,3 +55,191 @@ tag-match: rrrr-llll
 Each time a raw or LZ compressed string is encoded, its position within the sliding window is recorded into the list of recent strings. The string may be later referenced by index, with the index relative to the most recently encoded string. A string may no longer be referenced if it falls off the end of the sliding window or if the index is no longer in-range.
 
 Strings are encoded using a 16kB sliding window.
+
+Opcode:
+* Encoded as a UVLI
+
+
+=== Ops List ===
+
+* END		0x00
+** End of a structure.
+* ARGINT		0x01
+** SVLI value;
+** Context-dependent integer.
+* ARGSTR		0x02
+** STRING str;
+** Context-dependent string.
+* ASMBLOB	0x03
+** STRING text;
+** Blob of ASM code; may represent toplevel inline assembler, or ASM module.
+* BEGIN		0x04
+** SVLI tag;
+** Begin a structure.
+* BEGINNAME	0x05
+** SVLI tag;
+** STRING name;
+** Begin a named structure.
+* MARKER		0x06
+** SVLI tag;
+** Mark something within a structure.
+
+* ATTRINT	0x08
+** SVLI tag;
+** SVLI value;
+* ATTRLONG	0x09
+** SVLI tag;
+** SVLI value;
+* ATTRFLOAT	0x0A
+** SVLI tag;
+** FVLI value;
+* ATTRDOUBLE	0x0B
+** SVLI tag;
+** FVLI value;
+* ATTRSTR	0x0C
+** SVLI tag;
+** STRING str;
+
+* LITINT		0x10
+** SVLI tag;
+** SVLI value;
+* LITLONG	0x11
+** SVLI tag;
+** SVLI value;
+* LITFLOAT	0x12
+** SVLI tag;
+** FVLI value;
+* LITDOUBLE	0x13
+** SVLI tag;
+** FVLI value;
+* LITSTR		0x14
+** SVLI tag;
+** STRING str;
+* LITWSTR	0x15
+** SVLI tag;
+** STRING str;
+* LITNAME	0x16
+** SVLI tag;
+** STRING name;
+
+* MARK		0x20
+** Mark a position on the stack (typically for function argument lists).
+* LOAD		0x21
+** STRING name;
+** Load a variable onto the stack.
+* STORE		0x22
+** STRING name;
+** Store top stack element into a named variable.
+* CALLN		0x23
+** STRING name;
+** Call a named function.
+* CALLP		0x24
+** Call a function given as a pointer on the stack.
+* LDIXC		0x25
+** SVLI idx;
+** Load a constant array index.
+* STIXC		0x26
+** SVLI idx;
+** Store to a constant array index.
+* LDIXAC		0x27
+** SVLI idx;
+** Load address of a constant array index.
+* LDIX		0x28
+** Load an array index.
+* STIX		0x29
+** Store to an array index.
+* LDIXA		0x2A
+** Load address of an array index.
+* DUP		0x2B
+** Duplicate item on top of stack.
+* DUPCLEAN	0x2C
+** Duplicate item on top of stack in expression which does not modify state.
+* RETV		0x2D
+** Return with no value given.
+* RET		0x2E
+** Return value in top stack item.
+* CASTBOOL	0x2F
+** Cast an item to a boolean value.
+* CASTSIG	0x30
+** STRING sig;
+** Cast a value to type given in signature.
+* BINOP		0x31
+** SVLI opr;
+** Apply a binary operator.
+* CMPOP		0x32
+** SVLI opr;
+** Apply a comparison operator.
+* UNOP		0x33
+** SVLI opr;
+** Apply a unary operator.
+* STBINOP	0x34
+** SVLI opr;
+** STRING name;
+** Apply a binary operator and store result into variable.
+* STCMPOP	0x35
+** SVLI opr;
+** STRING name;
+** Apply a comparison operator and store result into variable.
+* LDUNOP		0x36
+** SVLI opr;
+** STRING name;
+** Apply a unary operator to a variable
+
+* LDCONSTI	0x37
+** SVLI value;
+** Load constant integer onto stack.
+* LDCONSTL	0x38
+** SVLI value;
+** Load constant long onto stack.
+* LDCONSTF	0x39
+** FVLI value;
+** Load constant float onto stack.
+* LDCONSTD	0x3A
+** FVLI value;
+** Load constant double onto stack.
+* LDCONSTS	0x3B
+** STRING str;
+** Load string literal onto stack.
+* LDCONSTWS	0x3C
+** STRING str;
+** Load wide string literal onto stack.
+
+* POP		0x40
+** Pop (and discard) top value off of stack.
+* LDA		0x41
+** STRING name;
+** Load address of a variable.
+* SIZEOFSG	0x42
+** STRING sig;
+** Get sizeof a type signature.
+* SIZEOFVAL	0x43
+** Get sizeof a value.
+* OFFSETOF	0x44
+** STRING sig;
+** STRING name;
+** Get offset of a field.
+* LOADSLOT	0x45
+** STRING name;
+** Load a structure field.
+* STORESLOT	0x46
+** STRING name;
+** Store to a structure field.
+* LOADSLOTA	0x47
+** STRING name;
+** Load address of a structure field.
+* BEGINU		0x48
+** STRING sig;
+** Begin a union-expression of a given type.
+* ENDU		0x4A
+** End a union-expression (pushes output value).
+* SETU		0x4B
+** Store value into the current union-expression.
+* INITVAR	0x4C
+* INITVARVAL	0x4D
+* JMP		0x4E
+* JCMP		0x4F
+* LABEL		0x50
+* JMPT		0x51
+* JMPF		0x52
+* STKFN		0x53
+* STKLN		0x54
