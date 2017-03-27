@@ -59,6 +59,9 @@ Strings are encoded using a 16kB sliding window.
 Opcode:
 * Encoded as a UVLI
 
+Label:
+* Encoded as a SVLI. Represented as an ID number, where the source and destination will have matching ID numbers.
+
 
 === Ops List ===
 
@@ -235,11 +238,30 @@ Opcode:
 * SETU		0x4B
 ** Store value into the current union-expression.
 * INITVAR	0x4C
+** STRING name;
+** Initialize a variable.
 * INITVARVAL	0x4D
+** STRING name;
+** Initialize a variable with a value.
 * JMP		0x4E
+** LABEL lbl;
+** Jump to a label.
 * JCMP		0x4F
+** SVLI opr;
+** LABEL lbl;
+** Compare two values and jump if the condition is true.
 * LABEL		0x50
+** LABEL lbl;
+** Identifies a label.
 * JMPT		0x51
+** LABEL lbl;
+** Jump to a label if true.
 * JMPF		0x52
+** LABEL lbl;
+** Jump to a label if false.
 * STKFN		0x53
+** STRING fname;
+** Indicates the source filename.
 * STKLN		0x54
+** SVLI lnum;
+** Indicates the source line-number.
