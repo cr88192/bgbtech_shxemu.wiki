@@ -1,0 +1,53 @@
+RIL3 is a binary version of RPNIL.
+
+Header:
+* FOURCC magic;		//'RIL3'
+* BYTE ver;			//major.minor
+* BYTE resv1;
+* BYTE resv2;
+* BYTE resv3;
+
+UVLI:
+* 0x00000000..0x0000007F	0xxx-xxxx
+* 0x00000080..0x00003FFF	10xx-xxxx xxxx-xxxx
+* 0x00004000..0x001FFFFF	110x-xxxx xxxx-xxxx xxxx-xxxx
+* 0x00200000..0x0FFFFFFF	1110-xxxx xxxx-xxxx xxxx-xxxx xxxx-xxxx
+* 0x10000000..0xFFFFFFFF	1111-0xxx xxxx-xxxx xxxx-xxxx xxxx-xxxx xxxx-xxxx
+* ...
+
+SVLI:
+* Folds sign into LSB
+* 0, -1, 1, -2, 2, ...
+
+FVLI:
+* Pair of SVLIs encoding a floating-point number.
+** SVLI exp;
+** SVLI frac;
+* value=frac*(2.0^exp)
+
+Strings:
+* Start with a SVLI:
+*   0=NULL
+*   positive: Length of a raw string.
+**    Encoded as raw characters, omits NUL terminator.
+*   (-1)..(-64): Repeat of recent string.
+*   (-65)..(...): LZ compressed string.
+
+LZ String:
+*   SVLI csize;	//-(csize+64), compressed size
+*   SVLI usize;	//positive: uncompressed size
+*   tag-matches...
+
+tag-match: rrrr-llll
+**     rrrr=Raw Length, 0=none; 1-14=1-14 bytes, 15=longer
+**     llll=Match Length, 0=none; 1-14=3-16 bytes, 15=longer
+*   if(rrrr==15)
+**     UVLI rawlen;
+*   raw-bytes
+*   if(llll!=0)
+**     if(llll==15)UVLI matchlen;
+**     UVLI matchdist;
+
+Each time a raw or LZ compressed string is encoded, its position within the sliding window is recorded into the list of recent strings. The string may be later referenced by index, with the index relative to the most recently encoded string. A string may no longer be referenced if it falls off the end of the sliding window or if the index is no longer in-range.
+
+Strings are encoded using a 16kB sliding window.
