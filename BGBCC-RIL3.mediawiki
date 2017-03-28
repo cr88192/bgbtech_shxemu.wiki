@@ -1,5 +1,10 @@
 RIL3 is a binary version of RPNIL.
 
+This bytecode format is not intended to be interpreted nor to be used for program interchange; rather it is intended for intermediate storage of 'compiled' code (static libraries or object files) prior to final code generation.
+
+As such, specifics are subject to change, and generated code may contain target-specific constructions.
+
+
 Header:
 * FOURCC magic;		//'RIL3'
 * BYTE ver;			//major.minor
