@@ -85,7 +85,6 @@ Label:
 === Operators ===
 
 Begin/Commands
-* 0x8000, VARDECL
 * 0x8001, VARVALUE
 * 0x8002, FUNCTION
 * 0x8003, METHOD
@@ -102,13 +101,39 @@ Begin/Commands
 * 0x800E, S_PROTOTYPE
 * 0x800F, LIST
 * 0x8010, STATICVARDECL
+* 0x8011, VARDECL
 
 Attribute/Literal
-* 0x9000, NAME
 * 0x9001, SIG
 * 0x9002, FLAGS
 * 0x9003, VALUE
 * 0x9004, SRCTOK
+* 0x9005, NAME
+
+Commands/Attributes (Alt)
+* 0x01, VARVALUE
+* 0x02, FUNCTION
+* 0x03, METHOD
+* 0x04, BODY
+* 0x05, ARGS
+* 0x06, LOCALS
+* 0x07, VARARGS
+* 0x08, PROTOTYPE
+* 0x09, STRUCT
+* 0x0A, UNION
+* 0x0B, CLASS
+* 0x0C, EXTENDS
+* 0x0D, IMPLEMENTS
+* 0x0E, S_PROTOTYPE
+* 0x0F, LIST
+* 0x10, STATICVARDECL
+* 0x11, VARDECL
+* ...
+* 0x21, SIG
+* 0x22, FLAGS
+* 0x23, VALUE
+* 0x24, SRCTOK
+* 0x25, NAME
 
 
 Binary Operator
