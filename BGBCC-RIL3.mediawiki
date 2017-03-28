@@ -37,12 +37,20 @@ Strings:
 *   (-1)..(-64): Repeat of recent string.
 *   (-65)..(...): LZ compressed string.
 
+String:
+* SVLI sz;
+** zero: NULL
+** positive: length of raw string
+** negative (1..64): index of recently encoded string.
+** negative (otherwise): size of LZ encoded string.
+
 LZ String:
 *   SVLI csize;	//-(csize+64), compressed size
 *   SVLI usize;	//positive: uncompressed size
 *   tag-matches...
 
-tag-match: rrrr-llll
+Tag Match:
+* tag-match: rrrr-llll
 **     rrrr=Raw Length, 0=none; 1-14=1-14 bytes, 15=longer
 **     llll=Match Length, 0=none; 1-14=3-16 bytes, 15=longer
 *   if(rrrr==15)
@@ -52,9 +60,15 @@ tag-match: rrrr-llll
 **     if(llll==15)UVLI matchlen;
 **     UVLI matchdist;
 
+Strings are encoded via a 16kB sliding window, with a list of recently encoded strings. The list will give lengths and offsets for where these strings may be found within the sliding window.
+
 Each time a raw or LZ compressed string is encoded, its position within the sliding window is recorded into the list of recent strings. The string may be later referenced by index, with the index relative to the most recently encoded string. A string may no longer be referenced if it falls off the end of the sliding window or if the index is no longer in-range.
 
-Strings are encoded using a 16kB sliding window.
+Strings will generally be encoded without a null-terminator, with the exception of an empty string.
+
+LZ strings will have the initial size encode the compressed size (relative to 64), with a second SVLI size giving the raw uncompressed size.
+
+Wide strings are given as UTF-8 or M-UTF-8.
 
 Opcode:
 * Encoded as a UVLI
@@ -63,205 +77,275 @@ Label:
 * Encoded as a SVLI. Represented as an ID number, where the source and destination will have matching ID numbers.
 
 
-=== Ops List ===
+=== Operators ===
 
-* END		0x00
-** End of a structure.
-* ARGINT		0x01
+Begin/Commands
+* 0x8000, VARDECL
+* 0x8001, VARVALUE
+* 0x8002, FUNCTION
+* 0x8003, METHOD
+* 0x8004, BODY
+* 0x8005, ARGS
+* 0x8006, LOCALS
+* 0x8007, VARARGS
+* 0x8008, PROTOTYPE
+* 0x8009, STRUCT
+* 0x800A, UNION
+* 0x800B, CLASS
+* 0x800C, EXTENDS
+* 0x800D, IMPLEMENTS
+* 0x800E, S_PROTOTYPE
+* 0x800F, LIST
+* 0x8010, STATICVARDECL
+
+Attribute/Literal
+* 0x9000, NAME
+* 0x9001, SIG
+* 0x9002, FLAGS
+* 0x9003, VALUE
+* 0x9004, SRCTOK
+
+
+Binary Operator
+* 0x00, ADD
+* 0x01, SUB
+* 0x02, MUL
+* 0x03, DIV
+* 0x04, MOD
+* 0x05, AND
+* 0x06, OR
+* 0x07, XOR
+* 0x08, SHL
+* 0x09, SHR
+* 0x0A, SHRR
+* 0x0B, MULH
+* 0x0C, UMULH
+* 0x0D, UDIV
+
+Unary Operator
+* 0x00, MOV
+* 0x01, NEG
+* 0x02, NOT
+* 0x03, LNOT
+* 0x04, INC
+* 0x05, DEC
+
+Comparison Operator
+* 0x00, EQ
+* 0x01, NE
+* 0x02, LT
+* 0x03, GT
+* 0x04, LE
+* 0x05, GE
+* 0x06, AL
+* 0x07, NV
+
+
+=== Opcode List ===
+
+Opcodes (Structural)
+* 0x00, BCIMGEND
+** End of bytecode image.
+* 0x01, ARGINT
 ** SVLI value;
 ** Context-dependent integer.
-* ARGSTR		0x02
+* 0x02, ARGSTR
 ** STRING str;
 ** Context-dependent string.
-* ASMBLOB	0x03
+* 0x03, ASMBLOB
 ** STRING text;
 ** Blob of ASM code; may represent toplevel inline assembler, or ASM module.
-* BEGIN		0x04
+* 0x04, BEGIN
 ** SVLI tag;
 ** Begin a structure.
-* BEGINNAME	0x05
+* 0x05, BEGINNAME
 ** SVLI tag;
 ** STRING name;
 ** Begin a named structure.
-* MARKER		0x06
+* 0x06, MARKER
 ** SVLI tag;
 ** Mark something within a structure.
+* 0x07, END
+** End of a structure.
 
-* ATTRINT	0x08
+* 0x08, ATTRINT
 ** SVLI tag;
 ** SVLI value;
-* ATTRLONG	0x09
+* 0x09, ATTRLONG
 ** SVLI tag;
 ** SVLI value;
-* ATTRFLOAT	0x0A
+* 0x0A, ATTRFLOAT
 ** SVLI tag;
 ** FVLI value;
-* ATTRDOUBLE	0x0B
+* 0x0B, ATTRDOUBLE
 ** SVLI tag;
 ** FVLI value;
-* ATTRSTR	0x0C
+* 0x0C, ATTRSTR
 ** SVLI tag;
 ** STRING str;
 
-* LITINT		0x10
+* 0x10, LITINT
 ** SVLI tag;
 ** SVLI value;
-* LITLONG	0x11
+* 0x11, LITLONG
 ** SVLI tag;
 ** SVLI value;
-* LITFLOAT	0x12
+* 0x12, LITFLOAT
 ** SVLI tag;
 ** FVLI value;
-* LITDOUBLE	0x13
+* 0x13, LITDOUBLE
 ** SVLI tag;
 ** FVLI value;
-* LITSTR		0x14
+* 0x14, LITSTR
 ** SVLI tag;
 ** STRING str;
-* LITWSTR	0x15
+* 0x15, LITWSTR
 ** SVLI tag;
 ** STRING str;
-* LITNAME	0x16
+* 0x16, LITNAME
 ** SVLI tag;
 ** STRING name;
 
-* MARK		0x20
+Opcodes (Executable Code)
+* 0x20, MARK ( -- Mark )
 ** Mark a position on the stack (typically for function argument lists).
-* LOAD		0x21
+* 0x21, LOAD ( -- Val )
 ** STRING name;
 ** Load a variable onto the stack.
-* STORE		0x22
+* 0x22, STORE ( Val -- )
 ** STRING name;
 ** Store top stack element into a named variable.
-* CALLN		0x23
+* 0x23, CALLN ( Mark * -- RetVal )
 ** STRING name;
 ** Call a named function.
-* CALLP		0x24
+* 0x24, CALLP ( Mark * Ptr -- RetVal )
 ** Call a function given as a pointer on the stack.
-* LDIXC		0x25
+* 0x25, LDIXC ( Arr -- Val )
 ** SVLI idx;
 ** Load a constant array index.
-* STIXC		0x26
+* 0x26, STIXC ( Val Arr -- )
 ** SVLI idx;
 ** Store to a constant array index.
-* LDIXAC		0x27
+* 0x27, LDIXAC ( Arr -- Addr )
 ** SVLI idx;
 ** Load address of a constant array index.
-* LDIX		0x28
+* 0x28, LDIX ( Arr Idx -- Val )
 ** Load an array index.
-* STIX		0x29
+* 0x29, STIX ( Val Arr Idx -- )
 ** Store to an array index.
-* LDIXA		0x2A
+* 0x2A, LDIXA ( Arr Idx -- Addr )
 ** Load address of an array index.
-* DUP		0x2B
+* 0x2B, DUP ( Val -- Val Val )
 ** Duplicate item on top of stack.
-* DUPCLEAN	0x2C
+* 0x2C, DUPCLEAN ( Val -- Val Val )
 ** Duplicate item on top of stack in expression which does not modify state.
-* RETV		0x2D
+* 0x2D, RETV ( -- )
 ** Return with no value given.
-* RET		0x2E
+* 0x2E, RET ( Val -- )
 ** Return value in top stack item.
-* CASTBOOL	0x2F
+* 0x2F, CASTBOOL ( Val -- Bool )
 ** Cast an item to a boolean value.
-* CASTSIG	0x30
+
+* 0x30, CASTSIG ( ValA -- ValB )
 ** STRING sig;
 ** Cast a value to type given in signature.
-* BINOP		0x31
+* 0x31, BINOP ( ValL ValR -- ValD )
 ** SVLI opr;
 ** Apply a binary operator.
-* CMPOP		0x32
+* 0x32, CMPOP ( ValL ValR -- Bool )
 ** SVLI opr;
 ** Apply a comparison operator.
-* UNOP		0x33
+* 0x33, UNOP ( ValA -- ValB )
 ** SVLI opr;
 ** Apply a unary operator.
-* STBINOP	0x34
+* 0x34, STBINOP ( ValL ValR -- )
 ** SVLI opr;
 ** STRING name;
 ** Apply a binary operator and store result into variable.
-* STCMPOP	0x35
+* 0x35, STCMPOP ( ValL ValR -- )
 ** SVLI opr;
 ** STRING name;
 ** Apply a comparison operator and store result into variable.
-* LDUNOP		0x36
+* 0x36, LDUNOP ( -- )
 ** SVLI opr;
 ** STRING name;
 ** Apply a unary operator to a variable
 
-* LDCONSTI	0x37
+* 0x38, LDCONSTI ( -- Val )
 ** SVLI value;
 ** Load constant integer onto stack.
-* LDCONSTL	0x38
+* 0x39, LDCONSTL ( -- Val )
 ** SVLI value;
 ** Load constant long onto stack.
-* LDCONSTF	0x39
+* 0x3A, LDCONSTF ( -- Val )
 ** FVLI value;
 ** Load constant float onto stack.
-* LDCONSTD	0x3A
+* 0x3B, LDCONSTD ( -- Val )
 ** FVLI value;
 ** Load constant double onto stack.
-* LDCONSTS	0x3B
+* 0x3C, LDCONSTS ( -- Str )
 ** STRING str;
 ** Load string literal onto stack.
-* LDCONSTWS	0x3C
+* 0x3D, LDCONSTWS ( -- Str )
 ** STRING str;
 ** Load wide string literal onto stack.
 
-* POP		0x40
+* 0x40, POP ( Val -- )
 ** Pop (and discard) top value off of stack.
-* LDA		0x41
+* 0x41, LDA ( -- Addr )
 ** STRING name;
 ** Load address of a variable.
-* SIZEOFSG	0x42
+* 0x42, SIZEOFSG ( -- Sz )
 ** STRING sig;
 ** Get sizeof a type signature.
-* SIZEOFVAL	0x43
+* 0x43, SIZEOFVAL ( Val -- Sz )
 ** Get sizeof a value.
-* OFFSETOF	0x44
+* 0x44, OFFSETOF ( -- Offs )
 ** STRING sig;
 ** STRING name;
 ** Get offset of a field.
-* LOADSLOT	0x45
+* 0x45, LOADSLOT ( Obj -- Val )
 ** STRING name;
 ** Load a structure field.
-* STORESLOT	0x46
+* 0x46, STORESLOT ( Val Obj -- )
 ** STRING name;
 ** Store to a structure field.
-* LOADSLOTA	0x47
+* 0x47, LOADSLOTA ( Obj -- Addr )
 ** STRING name;
 ** Load address of a structure field.
-* BEGINU		0x48
+* 0x48, BEGINU ( -- )
 ** STRING sig;
 ** Begin a union-expression of a given type.
-* ENDU		0x4A
+* 0x49, ENDU ( -- Val )
 ** End a union-expression (pushes output value).
-* SETU		0x4B
+* 0x4A, SETU ( Val -- )
 ** Store value into the current union-expression.
-* INITVAR	0x4C
+* 0x4B, LABEL ( -- )
+** LABEL lbl;
+** Identifies a label.
+* 0x4C, INITVAR ( -- )
 ** STRING name;
 ** Initialize a variable.
-* INITVARVAL	0x4D
+* 0x4D, INITVARVAL ( Val -- )
 ** STRING name;
 ** Initialize a variable with a value.
-* JMP		0x4E
+* 0x4E, STKFN ( -- )
+** STRING fname;
+** Indicates the source filename.
+* 0x4F, STKLN ( -- )
+** SVLI lnum;
+** Indicates the source line-number.
+
+* 0x50, JMP ( -- )
 ** LABEL lbl;
 ** Jump to a label.
-* JCMP		0x4F
+* 0x51, JCMP ( ValL ValR -- )
 ** SVLI opr;
 ** LABEL lbl;
 ** Compare two values and jump if the condition is true.
-* LABEL		0x50
-** LABEL lbl;
-** Identifies a label.
-* JMPT		0x51
+* 0x52, JMPT ( Bool -- )
 ** LABEL lbl;
 ** Jump to a label if true.
-* JMPF		0x52
+* 0x53, JMPF ( Bool -- )
 ** LABEL lbl;
 ** Jump to a label if false.
-* STKFN		0x53
-** STRING fname;
-** Indicates the source filename.
-* STKLN		0x54
-** SVLI lnum;
-** Indicates the source line-number.
