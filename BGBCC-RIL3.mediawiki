@@ -109,6 +109,8 @@ If an arithmetic operation is performed between values of non-matching types, th
 
 === Type Signatures ===
 
+Typed signatures are encoded as strings, with characters indicating value types.
+
 * 'a': signed char
 * 'b': bool
 * 'c': char
