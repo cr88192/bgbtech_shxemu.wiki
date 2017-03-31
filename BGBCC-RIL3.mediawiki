@@ -86,6 +86,9 @@ LZ strings will have the initial size encode the compressed size (relative to 64
 
 Wide strings are given as UTF-8 or M-UTF-8.
 
+DataBlob:
+* Encoded the same as Strings or TextBlobs, but holding binary data.
+
 Opcode:
 * Encoded as a UVLI
 
@@ -163,6 +166,7 @@ Begin/Commands
 * 0x800F, LIST
 * 0x8010, STATICVARDECL
 * 0x8011, VARDECL
+* 0x8012, MANIFOBJ
 
 Attribute/Literal
 * 0x9001, SIG
@@ -189,6 +193,7 @@ Commands/Attributes (Alt)
 * 0x0F, LIST
 * 0x10, STATICVARDECL
 * 0x11, VARDECL
+* 0x12, MANIFOBJ
 * ...
 * 0x21, SIG
 * 0x22, FLAGS
@@ -296,6 +301,9 @@ Opcodes (Structural)
 * 0x16, LITNAME
 ** SVLI tag;
 ** STRING name;
+* 0x17, LITDATA
+** SVLI tag;
+** DATABLOB data;
 
 Opcodes (Executable Code)
 * 0x20, MARK ( -- Mark )
@@ -466,3 +474,38 @@ Opcodes (Executable Code)
 ** SVLI val;
 * 0x6F, SARC
 ** SVLI val;
+
+=== Global Objects ===
+
+Manifest Object:
+* Defines a blob of data (RIL3 bytecode) with a list of exported names.
+** This RIL3 object is decoded independently of the parent.
+** Will be demand-loaded when one of the exported names is needed.
+* BEGINNAME, MANIFOBJ, "objname"
+** LITSTR NAME, name
+** LITDATA BODY, body
+* END
+
+Function:
+* BEGINNAME FUNCTION, "funcname"
+** ATTRSTR NAME, name
+** ATTRSTR SIG, sig
+** ATTRSTR FLAGS, flags
+** BEGIN ARGS
+*** arg vardecls...
+** END
+** BEGIN LOCALS
+*** local vardecls...
+** END
+** BEGIN BODY
+*** body opcodes...
+** END
+* END
+
+VarDecl:
+* BEGINNAME VARDECL, name
+** ATTRSTR NAME, name
+** ATTRSTR SIG, sig
+** ATTRSTR FLAGS, flags
+** ATTR* VALUE, value
+* END
