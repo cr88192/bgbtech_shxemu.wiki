@@ -4,7 +4,8 @@ Possible: Small and Special-Purpose SIMD Extension
 ** Possible, more-powerful SIMD [[BJX1-WV_SIMD]]
 
 SIMD Mode would optionally replace the FPU instructions.
-* Possibly, the use of SIMD will be set via a VE bit in FPSCR.
+* The use of SIMD will be set via a VE bit in FPSCR.
+** If VE is clear, then FPU instructions are used.
 * Rounding mode may select between variants of operations.
 
 FPSCR bits:
@@ -33,6 +34,17 @@ Flags
 * FPSCR.SW0
 ** Swap Low/High DWords on load/store.
 
+SIMD Modes (SZ,PR,RM):
+* 0,0,00: 4x Packed Byte
+* 0,0,01: 2x Packed Half
+* 0,1,00: 2x Packed Word
+* 0,1,01: 1x Float (Resv)
+* 1,0,00: 8x Packed Byte (Resv)
+* 1,0,01: 4x Packed Half
+* 1,1,00: 4x Packed Word
+* 1,1,01: 2x Float
+
+
 Notes:
 * Packed arithmetic will be modular.
 * Packed byte to packed word conversion will load the byte into the high bits of the word.
@@ -42,10 +54,12 @@ Instructions
 * F---
 **	Fnm0 PADD FRm, FRn		//Packed Add (Modular)
 **	Fnm1 PSUB FRm, FRn		//Packed Sub (Modular)
-**	Fnm2 PMULL FRm, FRn		//Packed Mul (Low Bits)
-**	Fnm3 PMULH FRm, FRn		//Packed Mul (High Bits)
-**	Fnm4 PADDS FRm, FRn		//Packed Add (Signed Saturate)
-**	Fnm5 PADDU FRm, FRn		//Packed Add (Unsigned Saturate)
+**	Fnm2 PMULL FRm, FRn		//Packed Mul (Low Bits, Byte/Word)
+***	  Fnm2 PFMUL FRm, FRn		//Packed Mul (Half/Float)
+**	Fnm3 PMULH FRm, FRn		//Packed Mul (High Bits, Byte/Word)
+***	  Fnm3 PFDIV FRm, FRn		//Packed Div (Half/Float)
+**	Fnm4 PADDS FRm, FRn		//Packed Add (Signed Saturate, Byte/Word)
+**	Fnm5 PADDU FRm, FRn		//Packed Add (Unsigned Saturate, Byte/Word)
 **	Fnm6 FMOV.S @(R0,Rm), FRn
 **	Fnm7 FMOV.S FRm, @(R0,Rn)
 **	Fnm8 FMOV.S @Rm, FRn
