@@ -1,6 +1,7 @@
 BGBCC SHx ABI (32-bit)
 * Will be similar to the standard SH ABI, but may deviate on some points.
 * 64-bit members will have 32-bit alignment.
+* All in-frame structures will also have a 32-bit alignment.
 
 BJX1 ABIs
 * The ABI will come in several variants: 32-bit, 64-bit, and 32/64.
@@ -31,6 +32,11 @@ Register Use:
 * FR0 .. FR3: Scratch, Float Return
 * FR4 ..FR11: Scratch, Float Arguments
 * FR12..FR15: Preserve
+* XR0 .. XR7: If available, will be treated as Scratch
+* XR8 .. XR15: If available, will be treated as Preserve
+* GBR: Will be used for process or thread local state.
+** Contents will consist of TLS variables and virtual registers.
+** One such register will be PBO.
 
 Argument Passing:
 * If a 64 bit member is passed, it will use a pair of registers.
@@ -47,6 +53,7 @@ Structure Passing
 ** If it fits within 4 bytes, it will use a single register.
 ** As with other arguments, will be passed on the stack as-needed.
 * If it is over 8 bytes, it will be passed by reference.
+** Any structure passed/returned to a function is to have a minimum alignment of 32-bits.
 * Mixed or integer only structs are passed in integer registers.
 * Float or double only structs are passed in float registers.
 
@@ -55,7 +62,19 @@ Code may exist in one of several address modes:
 * Absolute: Code is to be loaded at an absolute address.
 ** Loading at a different address will require rebasing.
 * PIC: Code may be loaded at an arbitrary address, and linkage is via a GOT.
+* Base Relocatable:
+** May be loaded at a default base address, and relocated as-needed.
+** Code structure is the same as absolute mode.
+** If loaded at the default address, it is equivalent to absolute addressing.
+* Base Relocatable + PBO:
+** Similar to base-relocatable, but with separate handling of code and data sections.
+** Mutable global variables and data will be accessed relative to a PBO register.
+** This will be to facilitate multiple logical programs existing within a shared address space.
+* FDPIC:
+** Variant of PIC, except that the GOT will contain explicit GOTs for called functions.
+** Calling a function will thus imply also loading its associated GOT into the GOT register.
 
 Executable Format:
-* Likely either modified PE/COFF or ELF.
+* Likely either modified PE/COFF (uPE) or ELF.
+** uPE images will be Base Relocatable or Relocatable+PBO.
 * Nominal will be ELF.
