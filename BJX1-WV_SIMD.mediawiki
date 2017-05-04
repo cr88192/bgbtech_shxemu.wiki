@@ -150,3 +150,14 @@ Instructions (Extended)
 * /	8EFn-8Em9-vddd-dddd PMOV.S @Rm+, FRn
 *	8EFn-8EmA-vddd-dddd PMOV.S FRm, @(Rn,disp28)
 * /	8EFn-8EmB-vddd-dddd PMOV.S FRm, @-Rn
+
+PSETMD 12-bit
+* 000v-wwfz-pdmm
+* v: VE
+* ww: Swap Mode
+* f: FR
+* z: SZ
+* p: PR
+* d: DN
+* mm: Rounding Mode
+* Other bits for FPSCR are cleared to 0.
