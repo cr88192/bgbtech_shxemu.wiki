@@ -101,53 +101,6 @@ V/VV (Arith):
 * mm: RM
 * r: Reserved
 
-/* Drop:
-VV (Arith):
-* wwtttrrr
-** ww=00: 32 (FRn)
-** ww=01: 64 (DRn)
-** ww=10: 128 (XRn)
-** ww=11: 256 (YRn)
-** tt=000: Pack Byte
-** tt=001: Resv
-** tt=010: Pack Word
-** tt=011: Pack Half
-
-** tt=100: Pack Long (DWord)
-** tt=101: Pack Float
-** tt=110: Resv
-** tt=111: Pack Double
-** r=0 (reserved, type-specific opcode modifier)
-
-* 32-bit
-** 00000rrr=4x Byte
-** 00001rrr=Resv
-** 00010rrr=2x Word
-** 00011rrr=2x Half
-** 00100rrr=Long (Scalar FRn)
-** 00101rrr=Float (Scalar FRn)
-** 00110rrr=Resv
-** 00111rrr=Resv
-* 64-bit
-** 01000rrr=8x Byte
-** 01001rrr=Resv
-** 01010rrr=4x Word
-** 01011rrr=4x Half
-** 01100rrr=2x Long (FRn Pair)
-** 01101rrr=2x Float (FRn Pair)
-** 01110rrr=Resv
-** 01111rrr=Double (Scalar DRn)
-* 128-bit
-** 10000rrr=16x Byte
-** 10001rrr=Resv
-** 10010rrr=8x Word
-** 10011rrr=8x Half
-** 10100rrr=2x Long
-** 10101rrr=4x Float
-** 10110rrr=Resv
-** 10111rrr=2x Double
-End Drop */
-
 VV (PMOV):
 * wwww-rrrr
 * wwww:
@@ -182,7 +135,6 @@ PSHUF VV 8-bit:
 ** 2-elem: 2x 1b
 ** 4-elem: 4x 2b (8-bit)
 ** 8-elem: 8x 3b (24-bit)
-** 16-elem: 16x 4b (64-bit; register pair for 32-bit)
 * wwtt:
 ** 0000: 4x Byte (Reg 4x2b)
 ** 0001: 2x Word (Imm, Shuf2)
@@ -270,25 +222,41 @@ Instructions
 **	Fnm9 FMOV.S @Rm+, FRn
 **	FnmA FMOV.S FRm, @Rn
 **	FnmB FMOV.S FRm, @-Rn
-**	FnmC FMOV FRm, FRn
+**	FnmC
+***		FnmC FMOV FRm, FRn	//S: Float Move
+***		FnmC PMOV FRm, FRn	//V: Packed Move
 **	F--D
 ***		Fn0D FSTS FPUL, FRn	//Move FPUL to FRn
 ***		Fm1D FLDS FRm, FPUL	//Move FRm to FPUL
-***		Fn2D PFLOAT FPUL, FRn	//Packed Word to Half
-***		Fm3D PFTRC FRm, FPUL	//Packed Half to Word
-***		Fn4D PNEG FRn		//Negate packed values
-***		Fn5D PABS FRn		//Absolute of packed values
-***		Fn6D ? FRn
-***		Fn7D PSHUF R0, FRn	//Shuffle (R0=Mask)
-***		Fn8D PCNVBH FPUL, FRn	//convert 4x packed bytes to 4x packed half (32->64) 
-***		Fn9D PCNVHB FRm, FPUL	//convert 4x packed half to 4x packed bytes (64->32)
-***		FnAD PCNVBW FPUL, FRn	//convert 4x packed bytes to 4x packed words (32->64)
-****		  FnAD PCNVHF FPUL, FRn	//Convert 2x Half to 2x Float
-***		FnBD PCNVWB FRm, FPUL	//convert 4x packed words to 4x packed bytes (64->32)
-****		  FnBD PCNVFH FRm, FPUL	//Convert 2x Float to 2x Half
-***		FiCD PSHUF		//Shuffle Imm4
-***		FiDD PSETMD		//Packed Set Mode
-***		FnED PDDPR		//Packed Dot Product
+***		Fn2D PFLOAT FPUL, FRn	//V: Packed Word to Half
+***		Fm3D PFTRC FRm, FPUL	//V: Packed Half to Word
+***		Fn4D PNEG FRn		//V: Negate packed values
+***		Fn5D PABS FRn		//V: Absolute of packed values
+***		Fn6D
+****			Fn6D FSQRT FRn		//S: Square Root
+****			Fn6D ? FRn		//V: Reserved
+***		Fn7D
+****			Fn7D FSRRA
+****			Fn7D PSHUF R0, FRn	//V: Shuffle (R0=Mask)
+***		Fn8D
+****			Fn8D FLDI0		//S: Load 0
+****			Fn8D PCNVBH FPUL, FRn	//V: convert 4x packed bytes to 4x packed half (32->64) 
+***		Fn9D
+****			Fn9D FLDI1		//S: Load 1
+****			Fn9D PCNVHB FRm, FPUL	//V: convert 4x packed half to 4x packed bytes (64->32)
+***		FnAD 
+****			FnAD FCNVSD FPUL, FRn	//S: Convert Float to Double
+****			FnAD PCNVBW FPUL, FRn	//IV: convert 4x packed bytes to 4x packed words (32->64)
+****			FnAD PCNVHF FPUL, FRn	//FV: Convert 2x Half to 2x Float
+***		FnBD 
+****			FnBD FCNVDS FRm, FPUL	//S: Convert Double to Float
+****			FnBD PCNVWB FRm, FPUL	//IV: convert 4x packed words to 4x packed bytes (64->32)
+****			FnBD PCNVFH FRm, FPUL	//FV: Convert 2x Float to 2x Half
+***		FiCD PSHUF			//V: Shuffle Imm4
+***		FiDD PSETMD			//Packed Set Mode
+***		FnED
+****			FnED FIPR		//S: Dot Product
+****			FnED PDDPR		//V: Packed Dot Product
 ***		F-FD
 ****			F0FD / FSCA			//Sin/Cos
 ****			F1FD / FTRV2
@@ -305,7 +273,9 @@ Instructions
 ****			FCFD / FSCA			//
 ****			FDFD / FTRV2
 ****			FEFD / FSCA			//
-**	FnmE ? (Reserved Ops)
+**	FnmE
+***		FnmE FMAC	//S: Float Multiply Accumulate
+***		FnmE Reserved	//V
 **	FooF ? (Escape 32 for FPU/SIMD Ops)
 
 
@@ -322,7 +292,7 @@ Instructions (Extended)
 ***		8Ev0-Fnm2 PMULL FRm, FRn	//IV: Packed Mul (Keep Low Bits)
 ***		8Ev0-Fnm2 PFMUL FRm, FRn	//FV: Packed Float Mul
 ** 8Evv-Fnm3
-***		8Ev0-Fnm3 FDIV FRm, FRn		//FS: Packed Mul (Keep High Bits)
+***		8Ev0-Fnm3 FDIV FRm, FRn		//FS: Float Divide
 ***		8Ev0-Fnm3 PMULH FRm, FRn	//IV: Packed Mul (Keep High Bits)
 ***		8Ev0-Fnm3 PFDIV FRm, FRn	//FV: Packed Float Div
 ** 8Evv-Fnm4
@@ -385,9 +355,9 @@ Instructions (Extended)
 *	8EFn-8Em6-vodd-dddd PMOV.S @(Ro,Rm,disp24), FRn
 *	8EFn-8Em7-vodd-dddd PMOV.S FRm, @(Ro,Rn,disp24)
 *	8EFn-8Em8-vddd-dddd PMOV.S @(Rm,disp28), FRn
-* /	8EFn-8Em9-vddd-dddd PMOV.S @Rm+, FRn
+*	8EFn-8Em9-vddd-dddd -
 *	8EFn-8EmA-vddd-dddd PMOV.S FRm, @(Rn,disp28)
-* /	8EFn-8EmB-vddd-dddd PMOV.S FRm, @-Rn
+*	8EFn-8EmB-vddd-dddd -
 
 
 PSETMD 4-bit
