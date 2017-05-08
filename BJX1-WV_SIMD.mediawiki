@@ -228,10 +228,18 @@ Instructions
 **	F--D
 ***		Fn0D FSTS FPUL, FRn	//Move FPUL to FRn
 ***		Fm1D FLDS FRm, FPUL	//Move FRm to FPUL
-***		Fn2D PFLOAT FPUL, FRn	//V: Packed Word to Half
-***		Fm3D PFTRC FRm, FPUL	//V: Packed Half to Word
-***		Fn4D PNEG FRn		//V: Negate packed values
-***		Fn5D PABS FRn		//V: Absolute of packed values
+***		Fn2D
+****			Fn2D FLOAT FPUL, FRn	//S: Int to Float
+****			Fn2D PFLOAT FPUL, FRn	//V: Packed Word to Half
+***		Fn3D
+****			Fm3D FTRC FRm, FPUL	//S: Float to Int
+****			Fm3D PFTRC FRm, FPUL	//V: Packed Half to Word
+***		Fn4D
+****			Fn4D FNEG FRn		//S: Negate Float/Double
+****			Fn4D PNEG FRn		//V: Negate packed values
+***		Fn5D
+****			Fn5D FABS FRn		//S: Absolute of Float/Double
+****			Fn5D PABS FRn		//V: Absolute of packed values
 ***		Fn6D
 ****			Fn6D FSQRT FRn		//S: Square Root
 ****			Fn6D ? FRn		//V: Reserved
@@ -253,7 +261,7 @@ Instructions
 ****			FnBD PCNVWB FRm, FPUL	//IV: convert 4x packed words to 4x packed bytes (64->32)
 ****			FnBD PCNVFH FRm, FPUL	//FV: Convert 2x Float to 2x Half
 ***		FiCD PSHUF			//V: Shuffle Imm4
-***		FiDD PSETMD			//Packed Set Mode
+***		FiDD PSETMD			//V: Packed Set Mode (Update FPSCR)
 ***		FnED
 ****			FnED FIPR		//S: Dot Product
 ****			FnED PDDPR		//V: Packed Dot Product
@@ -360,7 +368,7 @@ Instructions (Extended)
 *	8EFn-8EmB-vddd-dddd -
 
 
-PSETMD 4-bit
+(Old) PSETMD 4-bit
 * imm4=tvps
 * T=0: Set VE, PR, and SZ
 ** V: FPSCR.VE: 0=FPU, 1=Vector
@@ -368,6 +376,12 @@ PSETMD 4-bit
 ** S: FPSCR.SZ
 * T=1: Set FR and RM(0,1)
 ** FR is N/A if no alternate bank of FPU registers exists.
+
+(New) PSETMD 4-bit
+* imm4=zpmm
+** z: FPSCR.SZ
+** p: FPSCR.PR
+** mm: Rounding Mode
 
 PSETMD 12-bit
 * imm12=000v-wwfz-pdmm
