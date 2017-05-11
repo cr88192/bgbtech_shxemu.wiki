@@ -1,5 +1,5 @@
 BGBCC SHx ABI (32-bit)
-* Will be similar to the standard SH ABI, but may deviate on some points.
+* Will be similar to the standard SH ABI, but may deviate on some minor points.
 * 64-bit members will have 32-bit alignment.
 * All in-frame structures will also have a 32-bit alignment.
 
@@ -25,7 +25,7 @@ Register Use:
 * R3: Scratch
 * R4.. R7: Scratch, Function Arg A/B/C/D
 * R8..R11: Preserve
-* R12: Context Pointer (GOT)
+* R12: Context Pointer (GOT); or Preserve (Abs/Reloc)
 * R13: Preserve
 * R14: Preserve, Frame Pointer
 * R15: Stack Pointer
@@ -57,6 +57,19 @@ Structure Passing
 * Mixed or integer only structs are passed in integer registers.
 * Float or double only structs are passed in float registers.
 
+Types:
+* Small Integer Types: GPR
+* "long long": GPR Pair
+* int128: By-Ref in GPR
+* float: FPR
+** S.E8.F23
+* double: FPR Pair
+* FR0=High, FR1=Low
+** S.E11.F52
+* float128: By-Ref in GPR
+** S.E15.F112
+* float16: GPR on SHx, FPR on BJX1
+** S.E5.F10
 
 Code may exist in one of several address modes:
 * Absolute: Code is to be loaded at an absolute address.
