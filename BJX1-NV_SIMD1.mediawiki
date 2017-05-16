@@ -25,9 +25,6 @@ Registers (VE=1):
 * DX0..DX15: Will consist of the pairs (FRn,XFn).
 ** FR will only effect 32-bit float operations.
 * XR0..XR7: Paired registers will be 128 bit (FR0,FR1,XF0,XF1)
-** / XR0=FR0,XF0,FR1,XF1
-** / XR1=FR2,XF2,FR3,XF3
-** / XR2=FR4,XF4,FR5,XF5
 ** XR0=FR0,FR1,XF0,XF1
 ** XR1=FR2,FR3,XF2,XF3
 ** XR2=FR4,FR5,XF4,XF5
