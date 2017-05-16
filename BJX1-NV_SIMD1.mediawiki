@@ -72,10 +72,13 @@ Flags (VE=1)
 ** 11: Packed Float/Double (DRn/XRn)
 * FPSCR.SW0
 ** Swap Low/High DWords on 64-bit load/store.
+** Swap DWord pairs for 128 bit load/store.
+** May be implemented as an XOR against address bit 2.
 * FPSCR.SW1
 ** Swap Low/High Halves on 128-bit load/store.
 ** 0: FR0,FR1,XF0,XF1
 ** 1: XF0,XF1,FR0,FR1
+** May be implemented as an XOR against address bit 3.
 
 Non-extended Instructions
 * Will function as in Mini-SIMD or FPU
@@ -143,7 +146,6 @@ VV (PMOV.S):
 ** SW1 must be 0
 * ww=11: XRn
 ** Order depends on SW0 and SW1
-** May be implemented either by changing the load order or by XOR'ing the address.
 
 PSHUF VV 8-bit:
 * wwttmmmm
