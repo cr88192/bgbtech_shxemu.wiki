@@ -17,6 +17,7 @@ Registers (VE=0):
 Registers (VE=1):
 * FR0..FR15: Float Registers (Bank A)
 * XF0..XF15: Float Registers (Bank B)
+** FR16..FR31 (Alias to XF0..XF16)
 * DRn: Will consist of the pairs (FRn,FRn+1).
 ** DR0=FR0,FR1
 ** DR1=XF0,XF1 (Alias to XD0)
@@ -51,6 +52,8 @@ Flags (VE=0)
 * FPSCR.PR: Selects between Float and Double operations.
 ** 0: Float (FRn)
 ** 1: Double (DRn)
+* FPSCR.FR
+** Swaps register banks A and B.
 * FPSCR.SW0
 ** Swap Low/High DWords on 64-bit load/store.
 ** 0: Loads DWORDs as (High,Low)
@@ -70,6 +73,8 @@ Flags (VE=1)
 *** In packed float mode, operations would apply to a pair of floats.
 ** 10: Packed Long/Resv (DXn/XRn)
 ** 11: Packed Float/Double (DRn/XRn)
+* FPSCR.FR
+** Only effects FRn operations encoded using 16-bit I-Forms
 * FPSCR.SW0
 ** Swap Low/High DWords on 64-bit load/store.
 ** Swap DWord pairs for 128 bit load/store.
@@ -105,10 +110,16 @@ FPSCR SIMD Modes (SZ,PR,RM):
 V/VV (Arith):
 * 4 bit: zpmm
 * 8 bit: zpmmrrrr
+* 8 bit: zpmmxxrr (FRn/XFm)
 * z: SZ
 * p: PR
 * mm: RM
-* r: Reserved
+* xx: Selects XFn (FRn/XFm Ops Only)
+** 00: FRm, FRn
+** 01: XFm, FRn
+** 10: FRm, XFn
+** 11: XFm, XFn
+* r: Reserved (0)
 
 
 VV (PMOV):
@@ -116,15 +127,15 @@ VV (PMOV):
 * wwww:
 ** 0000: FRm, FRn	//Copy FRn
 ** 0001: DRm, DRn	//Copy FRn (Swap)
-** 0010:
+** 0010: XFm, FRn
 ** 0011:  Rm, FRn	//Copy GPR to FRn
 ** 0100:
 ** 0101: DRm, DRn	//Copy DRn
 ** 0110:  Rm, DXn	//Copy GPR Pair to DXn
 ** 0111:  Rm, DRn	//Copy GPR Pair to DRn
-** 1000:
+** 1000: 
 ** 1001: DXm,  Rn	//Copy DXm to GPR
-** 1010:
+** 1010: FRm, XFn
 ** 1011: DRm, DXn	//Copy DRm to DXn (FR0,XF0)->(FR0,FR1)
 ** 1100: FRm,  Rn	//Copy FRm to GPR
 ** 1101: DRm,  Rn	//Copy DRm to GPR
@@ -134,6 +145,7 @@ VV (PMOV):
 
 VV (PMOV.S):
 * wwrr
+* wwxr
 * ww=00: FRn
 * ww=01: DRn
 ** Loads (FRn+0,FRn+1)
@@ -145,6 +157,7 @@ VV (PMOV.S):
 ** SW1 must be 0
 * ww=11: XRn
 ** Order depends on SW0 and SW1
+* x: Selects XRm/XRn
 
 PSHUF VV 8-bit:
 * wwttmmmm
@@ -158,18 +171,18 @@ PSHUF VV 8-bit:
 ** 8-elem: 8x 3b (24-bit)
 **
 * wwtt:
-** 0000: 4x Byte (Reg 4x2b)
-** 0001: 2x Word (Imm, Shuf2)
-** 0010: 4x Byte (Imm, Shuf4)
+** 0000: 4x Byte (FRn: Reg 4x2b)
+** 0001: 2x Word (FRn: Imm, Shuf2)
+** 0010: 4x Byte (FRn: Imm, Shuf4)
 ** 0011: Reserved
-** 0100: 8x Byte (Reg 8x3b)
-** 0101: 4x Word (Reg, 4x2b)
-** 0110: 2x DWord (Imm, Shuf2)
-** 0111: 4x Word (Imm, Shuf4)
-** 1000: 4x DWord (Imm, Shuf4)
-** 1001: 8x Word (Reg, 8x3b)
-** 1010: 4x DWord (Reg, 4x2b)
-** 1011: 2x QWord (Imm, Shuf2)
+** 0100: 8x Byte (DRn: Reg 8x3b)
+** 0101: 4x Word (DRn: Reg, 4x2b)
+** 0110: 2x DWord (DRn: Imm, Shuf2)
+** 0111: 4x Word (DRn: Imm, Shuf4)
+** 1000: 4x DWord (XRn: Imm, Shuf4)
+** 1001: 8x Word (XRn: Reg, 8x3b)
+** 1010: 4x DWord (XRn: Reg, 4x2b)
+** 1011: 2x QWord (XRn: Imm, Shuf2)
 ** 1100: Reserved
 ** 1101: Reserved
 ** 1110: Reserved
@@ -303,7 +316,9 @@ Instructions
 ****			FCFD / FSCA			//
 ****			FDFD / FTRV2
 ****			FEFD / FSCA			//
-**	FnmE ? (Reserved Ops)
+**	FnmE
+***		FnmE FMAC	//S: Float Multiply Accumulate
+***		FnmE Reserved	//V
 **	FooF ? (Escape 32 for FPU/SIMD Ops)
 
 
@@ -376,8 +391,8 @@ Instructions (Extended)
 ****			FCFD / FSCA			//
 ****			FDFD / FTRV2
 ****			FEFD / FSCA			//
-**	FnmE ?
-**      FooF ? (Escape 32 for FPU/SIMD Ops)
+**	8Evv-FnmE ?
+**      8Evv-FooF ? (Escape 64)
 
 64-Bit I-Forms
 *	8EFn-8Em6-vodd-dddd PMOV.S @(Ro,Rm,disp24), FRn
