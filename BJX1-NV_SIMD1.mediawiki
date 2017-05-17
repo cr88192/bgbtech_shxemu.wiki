@@ -41,7 +41,7 @@ FPSCR bits:
 * 0010_0000: SZ		//Load/Store Size
 * 0020_0000: FR		//Swap Float Register Banks A and B
 * 0040_0000: SW0	//Swap 0 (Swap Low/High DWords of DRn)
-* 0080_0000: SW1	//Swap 1 (Swap Low/High XRn halves)
+* 0080_0000: SW1	//Swap 1 (Swap Low/High YRn halves)
 * 0100_0000: VE		//Vector Enable
 
 Flags (VE=0)
@@ -123,8 +123,7 @@ VV (PMOV):
 ** 0110:  Rm, DXn	//Copy GPR Pair to DXn
 ** 0111:  Rm, DRn	//Copy GPR Pair to DRn
 ** 1000:
-** 1001: DXm,  Rn	//Copy XDm to GPR
-
+** 1001: DXm,  Rn	//Copy DXm to GPR
 ** 1010:
 ** 1011: DRm, DXn	//Copy DRm to DXn (FR0,XF0)->(FR0,FR1)
 ** 1100: FRm,  Rn	//Copy FRm to GPR
@@ -245,25 +244,49 @@ Instructions
 **	Fnm9 FMOV.S @Rm+, FRn
 **	FnmA FMOV.S FRm, @Rn
 **	FnmB FMOV.S FRm, @-Rn
-**	FnmC FMOV FRm, FRn
+**	FnmC
+***		FnmC FMOV FRm, FRn	//S: Float Move
+***		FnmC PMOV FRm, FRn	//V: Packed Move
 **	F--D
 ***		Fn0D FSTS FPUL, FRn	//Move FPUL to FRn
 ***		Fm1D FLDS FRm, FPUL	//Move FRm to FPUL
-***		Fn2D PFLOAT FPUL, FRn	//Packed Word to Half
-***		Fm3D PFTRC FRm, FPUL	//Packed Half to Word
-***		Fn4D PNEG FRn		//Negate packed values
-***		Fn5D PABS FRn		//Absolute of packed values
-***		Fn6D ? FRn
-***		Fn7D PSHUF R0, FRn	//Shuffle (R0=Mask)
-***		Fn8D PCNVBH FPUL, FRn	//convert 4x packed bytes to 4x packed half (32->64) 
-***		Fn9D PCNVHB FRm, FPUL	//convert 4x packed half to 4x packed bytes (64->32)
-***		FnAD PCNVBW FPUL, FRn	//convert 4x packed bytes to 4x packed words (32->64)
-****		  FnAD PCNVHF FPUL, FRn	//Convert 2x Half to 2x Float
-***		FnBD PCNVWB FRm, FPUL	//convert 4x packed words to 4x packed bytes (64->32)
-****		  FnBD PCNVFH FRm, FPUL	//Convert 2x Float to 2x Half
-***		FiCD PSHUF		//Shuffle Imm4
-***		FiDD PSETMD		//Packed Set Mode
-***		FnED PDDPR		//Packed Dot Product
+***		Fn2D
+****			Fn2D FLOAT FPUL, FRn	//S: Int to Float
+****			Fn2D PFLOAT FPUL, FRn	//V: Packed Word to Half
+***		Fn3D
+****			Fm3D FTRC FRm, FPUL	//S: Float to Int
+****			Fm3D PFTRC FRm, FPUL	//V: Packed Half to Word
+***		Fn4D
+****			Fn4D FNEG FRn		//S: Negate Float/Double
+****			Fn4D PNEG FRn		//V: Negate packed values
+***		Fn5D
+****			Fn5D FABS FRn		//S: Absolute of Float/Double
+****			Fn5D PABS FRn		//V: Absolute of packed values
+***		Fn6D
+****			Fn6D FSQRT FRn		//S: Square Root
+****			Fn6D ? FRn		//V: Reserved
+***		Fn7D
+****			Fn7D FSRRA
+****			Fn7D PSHUF R0, FRn	//V: Shuffle (R0=Mask)
+***		Fn8D
+****			Fn8D FLDI0		//S: Load 0
+****			Fn8D PCNVBH FPUL, FRn	//V: convert 4x packed bytes to 4x packed half (32->64) 
+***		Fn9D
+****			Fn9D FLDI1		//S: Load 1
+****			Fn9D PCNVHB FRm, FPUL	//V: convert 4x packed half to 4x packed bytes (64->32)
+***		FnAD 
+****			FnAD FCNVSD FPUL, FRn	//S: Convert Float to Double
+****			FnAD PCNVBW FPUL, FRn	//IV: convert 4x packed bytes to 4x packed words (32->64)
+****			FnAD PCNVHF FPUL, FRn	//FV: Convert 2x Half to 2x Float
+***		FnBD 
+****			FnBD FCNVDS FRm, FPUL	//S: Convert Double to Float
+****			FnBD PCNVWB FRm, FPUL	//IV: convert 4x packed words to 4x packed bytes (64->32)
+****			FnBD PCNVFH FRm, FPUL	//FV: Convert 2x Float to 2x Half
+***		FiCD PSHUF			//V: Shuffle Imm4
+***		FiDD PSETMD			//V: Packed Set Mode (Update FPSCR)
+***		FnED
+****			FnED FIPR		//S: Dot Product
+****			FnED PDDPR		//V: Packed Dot Product
 ***		F-FD
 ****			F0FD / FSCA			//Sin/Cos
 ****			F1FD / FTRV2
@@ -360,19 +383,16 @@ Instructions (Extended)
 *	8EFn-8Em6-vodd-dddd PMOV.S @(Ro,Rm,disp24), FRn
 *	8EFn-8Em7-vodd-dddd PMOV.S FRm, @(Ro,Rn,disp24)
 *	8EFn-8Em8-vddd-dddd PMOV.S @(Rm,disp28), FRn
-* /	8EFn-8Em9-vddd-dddd PMOV.S @Rm+, FRn
+* 	8EFn-8Em9-vddd-dddd PMOV.S -
 *	8EFn-8EmA-vddd-dddd PMOV.S FRm, @(Rn,disp28)
-* /	8EFn-8EmB-vddd-dddd PMOV.S FRm, @-Rn
+* 	8EFn-8EmB-vddd-dddd PMOV.S -
 
 
 PSETMD 4-bit
-* imm4=tvps
-* T=0: Set VE, PR, and SZ
-** V: FPSCR.VE: 0=FPU, 1=Vector
-** P: FPSCR.PR
-** S: FPSCR.SZ
-* T=1: Set FR and RM(0,1)
-** FR is N/A if no alternate bank of FPU registers exists.
+* imm4=zpmm
+** z: FPSCR.SZ
+** p: FPSCR.PR
+** mm: Rounding Mode
 
 PSETMD 12-bit
 * imm12=000v-wwfz-pdmm
