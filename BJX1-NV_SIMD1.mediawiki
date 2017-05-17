@@ -10,8 +10,8 @@ Redesign of the WVSIMD and NVSIMD Ideas.
 Registers (VE=0):
 * FR0..FR15: Float Registers (Bank A)
 ** DR0/2/4/6/8/10/12/14: Double Registers (Bank A)
-* XF0..XF15: Float Registers
-** XD0/2/4/6/8/10/12/14: Double Registers
+* XF0..XF15: Float Registers (Bank B)
+** XD0/2/4/6/8/10/12/14: Double Registers (Bank B)
 * DRn operations will be able to access the XDn registers by setting the LSB of the register to 1.
 
 Registers (VE=1):
@@ -24,7 +24,6 @@ Registers (VE=1):
 ** DR2=FR2,FR3
 ** DR3=XF2,XF3 (Alias to XD2)
 * DX0..DX15: Will consist of the pairs (FRn,XFn).
-** FR will only effect 32-bit float operations.
 * XR0..XR7: Paired registers will be 128 bit (FR0,FR1,XF0,XF1)
 ** XR0=FR0,FR1,XF0,XF1
 ** XR1=FR2,FR3,XF2,XF3
@@ -42,7 +41,7 @@ FPSCR bits:
 * 0010_0000: SZ		//Load/Store Size
 * 0020_0000: FR		//Swap Float Register Banks A and B
 * 0040_0000: SW0	//Swap 0 (Swap Low/High DWords of DRn)
-* 0080_0000: SW1	//Swap 1 (Swap Low/High YRn halves)
+* 0080_0000: SW1	//Swap 1 (Swap Low/High XRn halves)
 * 0100_0000: VE		//Vector Enable
 
 Flags (VE=0)
@@ -58,6 +57,8 @@ Flags (VE=0)
 ** Swap Low/High DWords on 64-bit load/store.
 ** 0: Loads DWORDs as (High,Low)
 ** 1: Loads DWORDs as (Low,High)
+* FPSCR.SW1
+** Reserved, Must Be 0
 
 Flags (VE=1)
 * FPSCR.SZ: Selects 32 or 64-bit vector.
