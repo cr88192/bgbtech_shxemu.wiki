@@ -1,3 +1,7 @@
+Update:
+* This idea is being dropped in favor of [[BJX1 NV_SIMD1]]
+
+
 Possible More-powerful SIMD for the BJX1 ISA.
 * Will add 16x 128-bit vector registers (XR0..XR15).
 ** May be paired as 8x 256-bit vector registers (YR0..YR7).
