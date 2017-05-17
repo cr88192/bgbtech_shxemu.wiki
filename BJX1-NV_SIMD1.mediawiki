@@ -1,4 +1,5 @@
 Redesign of the WVSIMD and NVSIMD Ideas.
+* Optional Extension of the BJX1 ISA [[SH-BJX1-ISA]]
 * Packed Byte, Word, Long, Float, Double
 * FPUL register may be extended to 64-bits as-needed.
 * SIMD Operations will optionally replace the FPU instructions.
