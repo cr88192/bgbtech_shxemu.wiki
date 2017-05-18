@@ -146,7 +146,7 @@ SHAD/SHLD Shift (64-bit Mode)
 * 11nn-nnnn		//Shift Right (64-N) bits
 * 1100-0000		//All bits are bit 63
 
-
+Basic I-Forms (16-bit)
 * 0---
 **	0--0 RES (32-bit ops)
 **	0--1 RES (32-bit ops)
