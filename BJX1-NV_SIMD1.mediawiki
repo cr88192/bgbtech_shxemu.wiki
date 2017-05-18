@@ -128,16 +128,16 @@ VV (PMOV):
 * wwww-rrrr
 * wwww:
 ** 0000: FRm, FRn	//Copy FRn
-** 0001: DRm, DRn	//Copy FRn (Swap)
-** 0010: XFm, FRn
+** 0001:
+** 0010: XFm, FRn	//Copy XFm to FRn
 ** 0011:  Rm, FRn	//Copy GPR to FRn
 ** 0100:
-** 0101: DRm, DRn	//Copy DRn
+** 0101: DRm, DRn	//Copy DRm to DRn
 ** 0110:  Rm, DXn	//Copy GPR Pair to DXn
 ** 0111:  Rm, DRn	//Copy GPR Pair to DRn
-** 1000: 
+** 1000: FRm, XFn 	//Copy FRm to XFn
 ** 1001: DXm,  Rn	//Copy DXm to GPR
-** 1010: FRm, XFn
+** 1010: XFm, XFn	//Copy XFm to XFn
 ** 1011: DRm, DXn	//Copy DRm to DXn (FR0,XF0)->(FR0,FR1)
 ** 1100: FRm,  Rn	//Copy FRm to GPR
 ** 1101: DRm,  Rn	//Copy DRm to GPR
