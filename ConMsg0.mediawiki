@@ -10,14 +10,16 @@ Escape Sequences
 * SOS \eX		Start Of String
 * Packet0 \e\x80	Start Of Packet (8-bit Mode, Compact)
 * ..
-* Packet3 \e\x83
+* Packet15 \e\x8F
 
 
 APC here will be followed by a marker similar to that for a CSI sequence (zero or more numeric parameters terminated by another character).
+
 This is in-turn followed by data payload, and terminated by an ST marker.
 
 
-The Packet0..Packet3 messages may be used on 8-bit clean connections, and will encode the first byte of a Base128 sequence.
+The Packet0 .. Packet15 messages may be used on 8-bit clean connections, and will encode the first byte of a Base128 sequence.
+
 This message will be terminated by any byte outside the Base128 range.
 
 
