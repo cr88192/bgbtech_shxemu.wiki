@@ -7,14 +7,39 @@ Escape Sequences
 * ST \e\\		String Terminator
 * APC \e_		Application Command
 * SOS \eX		Start Of String
+* Packet0 \e\x80	Start Of Packet (8-bit Mode, Compact)
+* ..
+* Packet3 \e\x83
 
 APC here will be followed by a marker similar to that for a CSI sequence (zero or more numeric parameters terminated by another character).
 This is in-turn followed by data payload, and terminated by an ST marker.
+
+The Packet0..Packet3 messages may be used on 8-bit clean connections, and will encode the first byte of a Base128 sequence.
+This message will be terminated by any byte outside the Base128 range.
+
+
+Base85
+* Will use the characters between '!' and 'u' to encode data.
+* v/w/x/y/z/~ will be allowed as substitutions for ', ", \, &amp;, ], &lt;
+
+Base128
+* Uses the values 0x80..0xFF
+** May be used if the connection is 8-bit clean.
+** Main motivation is to mostly to avoid using div/mod where possible.
+* Nominally encodes the data in roughly the same way as Base85 (32b -> 5B).
+** May optionally encode another byte every 96 bits.
+** For every coded DWORD, the high 3 bits of first byte will be taken.
+** This will form a 9 bit value:
+*** 0..255: Ignored
+*** 256..511: Low 8 bits used as an additional byte.
+*** Emitting a byte causes this value to reset to 0.
+
 
 APC P: Command Packet
 * Will send an escape-coded data packet.
 * The packet's payload will be encoded with Base85 or Base128.
 
+Packet Structure:
 * WORD tag;
 ** Bits 0..9: Message Tag
 ** Tag=0..255: General Messages (Unidirectional)
@@ -75,17 +100,3 @@ Audio Block:
 * Basic supported codecs should include raw PCM and MS-IMA-ADPCM.
 
 
-Base85
-* Will use the characters between '!' and 'u' to encode data.
-* v/w/x/y/z/~ will be allowed as substitutions for ', ", \, &amp;, ], &lt;
-
-Base128
-* Uses the values 0x80..0xFF
-** May be used if the connection is 8-bit clean.
-** Main motivation is to mostly to avoid using div/mod where possible.
-* Nominally encodes the data in roughly the same way as Base85 (32b -> 5B).
-** May optionally encode another byte every 96 bits.
-** For every coded DWORD, the high 3 bits of first byte will be taken.
-** This will form a 9 bit value:
-*** 0..255: Ignored
-*** 256..511: Low 8 bits used as an additional byte.
