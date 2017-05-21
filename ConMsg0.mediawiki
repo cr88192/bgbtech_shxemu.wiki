@@ -1,6 +1,7 @@
 Console Messages
 * Enable/Disable Features
 * Query for features
+* Supports Query/Control for [[ConGFX0]]
 * ...
 
 
@@ -26,6 +27,7 @@ This message will be terminated by any byte outside the Base128 range.
 Base85
 * Will use the characters between '!' and 'u' to encode data.
 * v/w/x/y/z/~ will be allowed as substitutions for ', ", \, &amp;, ], &lt;
+* Values are encoded starting from the MSB end.
 
 
 Base128
