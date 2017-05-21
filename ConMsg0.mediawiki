@@ -3,9 +3,10 @@ Console Messages
 * Query for features
 * ...
 
-ST \e\\		String Terminator
-APC	\e_		Application Command
-SOS \eX		Start Of String
+Escape Sequences
+* ST \e\\		String Terminator
+* APC \e_		Application Command
+* SOS \eX		Start Of String
 
 APC here will be followed by a marker similar to that for a CSI sequence (zero or more numeric parameters terminated by another character).
 This is in-turn followed by data payload, and terminated by an ST marker.
