@@ -3,6 +3,7 @@ Console Messages
 * Query for features
 * ...
 
+
 Escape Sequences
 * ST \e\\		String Terminator
 * APC \e_		Application Command
@@ -11,8 +12,10 @@ Escape Sequences
 * ..
 * Packet3 \e\x83
 
+
 APC here will be followed by a marker similar to that for a CSI sequence (zero or more numeric parameters terminated by another character).
 This is in-turn followed by data payload, and terminated by an ST marker.
+
 
 The Packet0..Packet3 messages may be used on 8-bit clean connections, and will encode the first byte of a Base128 sequence.
 This message will be terminated by any byte outside the Base128 range.
@@ -21,6 +24,7 @@ This message will be terminated by any byte outside the Base128 range.
 Base85
 * Will use the characters between '!' and 'u' to encode data.
 * v/w/x/y/z/~ will be allowed as substitutions for ', ", \, &amp;, ], &lt;
+
 
 Base128
 * Uses the values 0x80..0xFF
@@ -39,6 +43,7 @@ APC P: Command Packet
 * Will send an escape-coded data packet.
 * The packet's payload will be encoded with Base85 or Base128.
 
+
 Packet Structure:
 * WORD tag;
 ** Bits 0..9: Message Tag
@@ -49,6 +54,7 @@ Packet Structure:
 *** Response to a prior request.
 ** Bits 10..15: Message Payload Size (short, 2..63 bytes)
 *** If size==1, a 16-bit size follows.
+
 
 Packet Tags:
 * 1: Enable Features
@@ -72,6 +78,7 @@ Packet Tags:
 ** Contains a WORD saying which of these capabilities are supported.
 ** May contain additional words to describe capabilities.
 
+
 Capabilities Flags:
 * 1&=ConGFX LRB0 Modes (24 bit block enocoding)
 * 2&=ConGFX LRB1 Modes (32/64 bit block encoding)
@@ -81,6 +88,7 @@ Capabilities Flags:
 ** Stream mouse position and buttons.
 * 16&=Audio Playback
 
+
 LRB1 Capabilities:
 * 1&=Supports LRB0 4x4x1
 * 2&=Supports RGB555 Ext'ed Colors
@@ -89,6 +97,7 @@ LRB1 Capabilities:
 * 16&=Supports 4x8x1
 * 32&=Supports 8x4x1
 * 64&=Supports 4x4x2
+
 
 Audio Block:
 * Gives a block of Audio data encoded as 1 or more audio blocks.
