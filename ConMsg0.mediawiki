@@ -27,6 +27,7 @@ This message will be terminated by any byte outside the Base128 range.
 Base85
 * Will use the characters between '!' and 'u' to encode data.
 * v/w/x/y/z/~ will be allowed as substitutions for ', ", \, &amp;, ], &lt;
+** 'z' will also be special if the first character of a block (will be a shorthand for 0x00000000).
 * Values are encoded starting from the MSB end.
 
 
