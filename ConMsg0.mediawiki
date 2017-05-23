@@ -24,6 +24,12 @@ The Packet0 .. Packet15 messages may be used on 8-bit clean connections, and wil
 This message will be terminated by any byte outside the Base128 range.
 
 
+Misc:
+* The use of the console-driven interfaces will be mutually exclusive with the use of the corresponding MMIO devices.
+** ConGFX may not be used with raw framebuffer.
+** Audio streams may not be used while using the DSP MMIO interface.
+
+
 Base85
 * Will use the characters between '!' and 'u' to encode data.
 * v/w/x/y/z/~ will be allowed as substitutions for ', ", \, &amp;, ], &lt;
@@ -109,7 +115,11 @@ Audio Block:
 * The audio data is preceded by a WORD giving the associated stream ID.
 **    0..1023: Audio Data, Payload=Data
 ** 1024..2047: Begin Stream, Payload=WAVEFORMATEX
+*** Stream 0 will be a NULL stream, and may not be used.
+*** Stream 1 will be a default playback stream.
+*** Others are reserved.
 ** 2048..3071: End or Control Stream, Payload=Control Message
+*** Empty Message: End Of Stream
 ** 3072..4095: Reserved
 * Basic supported codecs should include raw PCM and MS-IMA-ADPCM.
 
