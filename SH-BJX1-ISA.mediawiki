@@ -165,7 +165,7 @@ Basic I-Forms (16-bit)
 ***		0n42 STC SPC, Rn		//Copy SPC to Rn
 ***		0n52 / STC ?, Rn		//Copy DBR to Rn
 ***		0-62 -
-***		0-72 -
+***		0n72 ! STC PC, Rn
 ***		0nM2 STC Rm_B, Rn		//Copy Rm_B to Rn (Other Bank)
 **	0--3
 ***		0m03 BSRF Rm			//Branch to Subroutine (PC+Rm+4)
@@ -298,7 +298,7 @@ Basic I-Forms (16-bit)
 ***		4n53 / STC.L/Q ?, @-Rn
 ***		4n63 / STC.L/Q ?, @-Rn
 ***		4-63 -
-***		4-73 -
+***		4n73 ! STC.L/Q PC, @-Rn
 ***		4nM3 STC.L/Q Rm_B, @-Rn
 **	4--4
 ***		4n04 ROTL Rn
@@ -344,7 +344,7 @@ Basic I-Forms (16-bit)
 ***		4m47 LDC.L/Q @Rm+, SPC
 ***		4m57 / LDC.L/Q @Rm+, ?
 ***		4-67 -
-***		4-77 -
+***		4-77 ! LDC.L/Q @Rm+, PC  //(Delayed Branch)
 ***		4mN7 LDC.L/Q @Rm+, Rm_B
 **	4--8
 ***		4n08 SHLL2 Rn
@@ -396,7 +396,7 @@ Basic I-Forms (16-bit)
 ***		4m4E LDC Rm, SPC
 ***		4m5E / LDC Rm, ?
 ***		4-6E -
-***		4-7E -
+***		4m7E ! LDC Rm, PC //(Delayed Branch)
 ***		4mNE LDC Rm, Rm_B
 **	4nmF MAC.W/Q Rm, Rn
 * 5nmd MOV.L @(Rm,disp), Rn
