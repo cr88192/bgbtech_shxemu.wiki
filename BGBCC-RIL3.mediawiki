@@ -33,7 +33,22 @@ UVLI (64-bit):
 * 0x0000400000000000..0x0001FFFFFFFFFFFF	1111-110x xxxx-xxxx(x6)
 * 0x0020000000000000..0x00FFFFFFFFFFFFFF	1111-1110 xxxx-xxxx(x7)
 * 0x1000000000000000..0xFFFFFFFFFFFFFFFF	1111-1111 xxxx-xxxx(x8)
+
+UVLI (128-bit):
+* 0x0000000000000000..0x000000000000007F	0xxx-xxxx
+* 0x0000000000000080..0x0000000000003FFF	10xx-xxxx xxxx-xxxx
 * ...
+* 0x0020000000000000..0x00FFFFFFFFFFFFFF	1111-1110 xxxx-xxxx(x7)
+* 0x1000000000000000..0x7FFFFFFFFFFFFFFF	1111-1111 0xxx-xxxx xxxx-xxxx(x7)
+* 0x8000000000000000..0x3FFFFFFFFFFFFFFFFF	1111-1111 10xx-xxxx xxxx-xxxx(x8)
+* ...
+
+
+Normal UVLI and SVLI values will use the 64-bit variety.
+* The 32-bit case is a subset, and will be used for Tags and IDs.
+* Most 128-bit values will also use the 64-bit variety.
+** However, they will encode the value as a pair.
+
 
 SVLI:
 * Folds sign into LSB
@@ -44,6 +59,16 @@ FVLI:
 ** SVLI exp;
 ** SVLI frac;
 * value=frac*(2.0^exp)
+
+XFVLI:
+* Triple of SVLIs encoding a float128 number.
+** SVLI exp;
+** SVLI frac_lo;	//low mantissa bits
+** SVLI frac_hi;	//high mantissa bits
+* value=frac128*(2.0^exp)
+** Fraction is treated as if it were a 128-bit integer value.
+* (exp==0) && (frac_hi!=0)
+** frac_lo and frac_hi are interpreted as a float128 split into 64-bit halves.
 
 Strings:
 * Start with a SVLI:
@@ -95,6 +120,7 @@ Opcode:
 Label:
 * Encoded as a SVLI. Represented as an ID number, where the source and destination will have matching ID numbers.
 
+
 === Expressions ===
 
 Typical Calling Sequence:
@@ -130,18 +156,21 @@ Typed signatures are encoded as strings, with characters indicating value types.
 * 'n': int128
 * 'o': unsigned int128
 * 'p': intptr
-* 'q':
-* 'r': variant
+* 'q': reserved
+* 'r': variant (64-bit tagged value)
 * 's': short
 * 't': unsigned short
-* 'u':
+* 'u': reserved
 * 'v': void
 * 'w': wchar
 * 'x': long long
 * 'y': unsigned long long
 * 'z': vararg
+* 'Da': auto
+* 'Dz': va_list
 * 'A{sz};{sig}: Array
 * 'P{sig}': Pointer
+* 'U{name};': Extended Type
 * 'X{name};': Struct/Union
 * '({args}){ret}': Function Signature
 
@@ -167,6 +196,7 @@ Begin/Commands
 * 0x8010, STATICVARDECL
 * 0x8011, VARDECL
 * 0x8012, MANIFOBJ
+* 0x8013, TYPEDEF
 
 Attribute/Literal
 * 0x9001, SIG
@@ -194,6 +224,7 @@ Commands/Attributes (Alt)
 * 0x10, STATICVARDECL
 * 0x11, VARDECL
 * 0x12, MANIFOBJ
+* 0x13, TYPEDEF
 * ...
 * 0x21, SIG
 * 0x22, FLAGS
@@ -304,6 +335,15 @@ Opcodes (Structural)
 * 0x17, LITDATA
 ** SVLI tag;
 ** DATABLOB data;
+* 0x18, LITXLONG
+** SVLI tag;
+** SVLI value_lo;
+** SVLI value_hi;
+** Int128 Literal
+* 0x19, LITXFLOAT
+** SVLI tag;
+** XFVLI value;
+** Float128 Literal
 
 Opcodes (Executable Code)
 * 0x20, MARK ( -- Mark )
@@ -370,6 +410,8 @@ Opcodes (Executable Code)
 ** STRING name;
 ** Apply a unary operator to a variable
 
+* 0x37, LDCONSTV ( -- Void )
+** Load a Void onto the stack.
 * 0x38, LDCONSTI ( -- Val )
 ** SVLI value;
 ** Load constant integer onto stack.
@@ -388,6 +430,13 @@ Opcodes (Executable Code)
 * 0x3D, LDCONSTWS ( -- Str )
 ** STRING str;
 ** Load wide string literal onto stack.
+* 0x3E, LDCONSTXL ( -- Val )
+** SVLI value_lo;
+** SVLI value_hi;
+** Load constant int128 onto stack.
+* 0x3F, LDCONSTXF ( -- Val )
+** XFVLI value;
+** Load constant float128 onto stack.
 
 * 0x40, POP ( Val -- )
 ** Pop (and discard) top value off of stack.
@@ -449,6 +498,45 @@ Opcodes (Executable Code)
 ** LABEL lbl;
 ** Jump to a label if false.
 
+* 0x54, LITTYPESIG ( -- T )
+** STRING sig;
+** Pushes an undefined value of a given type.
+* 0x55, VA_START ( Arg List -- )
+* 0x56, VA_END ( List -- )
+* 0x57, VA_ARG ( Type List -- Val )
+
+* 0x58, CALLNV ( Mark * -- )
+** STRING name;
+** Call a named function.
+* 0x59, CALLPV ( Mark * Ptr -- )
+** Call a function given as a pointer on the stack.
+
+* 0x5A, DI_3AC
+** Temporarily disable 3AC output.
+** Operations following this will not generate executable code.
+** However, they will still update compile-time state as-if they were emitted.
+* 0x5B, EN_3AC
+** Enable 3AC output.
+** Note that these may nest, and output will remaine disabled until counts match.
+
+* 0x5C, MOVLDST
+** STRING dname;
+** STRING sname;
+** Move a value between a pair of named variables.
+
+* 0x5D, STUNOP ( Val -- )
+** SVLI opr;
+** STRING name;
+** Apply a unary operator and store result in a variable.
+
+* 0x5E, STCALLN ( Mark * -- )
+** STRING name;
+** STRING dstname;
+** Call a named function, storing return value in dstname.
+* 0x5F, STCALLP ( Mark * Ptr -- )
+** STRING dstname;
+** Call a function given as a pointer on the stack.
+
 
 * 0x60, ADD
 * 0x61, SUB
@@ -475,6 +563,7 @@ Opcodes (Executable Code)
 * 0x6F, SARC
 ** SVLI val;
 
+
 === Global Objects ===
 
 Manifest Object:
@@ -482,7 +571,8 @@ Manifest Object:
 ** This RIL3 object is decoded independently of the parent.
 ** Will be demand-loaded when one of the exported names is needed.
 * BEGINNAME, MANIFOBJ, "objname"
-** LITSTR NAME, name
+** ATTRSTR NAME, objname
+** ATTRSTR IMPLEMENTS, names
 ** LITDATA BODY, body
 * END
 
@@ -507,5 +597,7 @@ VarDecl:
 ** ATTRSTR NAME, name
 ** ATTRSTR SIG, sig
 ** ATTRSTR FLAGS, flags
-** ATTR* VALUE, value
+** BEGIN VARVALUE
+*** LIT* VALUE, value
+** END
 * END
