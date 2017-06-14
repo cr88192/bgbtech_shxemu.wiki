@@ -1,4 +1,4 @@
-New AST Node serialization to replace XML.
+New AST Node serialization to replace use of XML.
 
 Node:
 * { tag attr* }
@@ -8,7 +8,9 @@ Attr:
 * var=int
 * var=real
 * var='shortstring'
+** Shortstring is a string which may be interned.
 * var="longstring"
+** Longstring is a string which may be heap-allocated.
 * var=node
 * var= [ node* ]
 
@@ -18,6 +20,9 @@ Example:
 * x*2
 ** {binary op='*' left={ref name='x'} right={int value=2}}
 
+Notes:
+* For binary nodes and similar, the left/right attributes are required to be nodes.
+* Possibly could allow literal values in some cases, TBD.
 
 Example Node Types:
 * { assign left right }
