@@ -1,12 +1,19 @@
 New AST Node serialization to replace XML.
 
 Node:
-* {tag attr*}
-* {tag attr* child}
-* {tag attr* [ child* ] }
+* { tag attr* }
+* { tag attr* child* }
 
 Attr:
 * var=int
 * var=real
 * var='shortstring'
 * var="longstring"
+* var=node
+* var= [ node* ]
+
+Example:
+* x+y
+** {binary op='+' left={ref name='x'} right={ref name='y'}}
+* x*2
+** {binary op='*' left={ref name='x'} right={int value=2}}
