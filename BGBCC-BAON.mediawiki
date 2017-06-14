@@ -1,0 +1,12 @@
+New AST Node serialization to replace XML.
+
+Node:
+* {tag attr*}
+* {tag attr* child}
+* {tag attr* [ child* ] }
+
+Attr:
+* var=int
+* var=real
+* var='shortstring'
+* var="longstring"
