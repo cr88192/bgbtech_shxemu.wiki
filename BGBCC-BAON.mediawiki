@@ -17,3 +17,18 @@ Example:
 ** {binary op='+' left={ref name='x'} right={ref name='y'}}
 * x*2
 ** {binary op='*' left={ref name='x'} right={int value=2}}
+
+
+Example Node Types:
+* { assign left right }
+** left=right
+* { assign op left right }
+** left=(left op right)
+* { unary op value}
+** (op value)
+* { binary op left right }
+** (left op right)
+* { funcall name args }
+** name(args)
+* { defun name args body }
+** Define function.
