@@ -23,6 +23,9 @@ Example:
 Notes:
 * For binary nodes and similar, the left/right attributes are required to be nodes.
 * Possibly could allow literal values in some cases, TBD.
+* Many nodes may be expressed either as an attribute or as a node.
+** {binary op='*' left={ref name='x'} right={int value=2}}
+** {binary op='*' {left {ref name='x'}} {right {int value=2}}}
 
 Expression or Statement Node Types:
 * { assign left right }
@@ -54,6 +57,10 @@ Expression Node:
 ** Integer literal (32 or 64 bit).
 * { real value }
 ** Floating point literal (float or double).
+* { string value }
+** String literal.
+
+Init Expression Node:
 * { list expr* }
 ** List of expressions (array or struct literal).
 
@@ -65,3 +72,5 @@ Structs Node:
 * { enum name body }
 ** Struct definition (exists in structs list).
 
+Topelevel:
+* { module structs types body }
