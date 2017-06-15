@@ -24,11 +24,11 @@ Notes:
 * For binary nodes and similar, the left/right attributes are required to be nodes.
 * Possibly could allow literal values in some cases, TBD.
 
-Example Node Types:
+Expression or Statement Node Types:
 * { assign left right }
-** left=right
+** left=right;
 * { assign op left right }
-** left=(left op right)
+** left=(left op right);
 * { unary op value}
 ** (op value)
 * { binary op left right }
@@ -37,3 +37,31 @@ Example Node Types:
 ** name(args)
 * { defun name args body }
 ** Define function.
+* { preinc name } | { postinc name } | { predec name } | { postdec name }
+
+Statement Node:
+* { vars var* }
+** { var name type }
+** { var name type init }
+** { proto name type args }
+* { begin body* }
+** Block of statements.
+
+Expression Node:
+* { ref name }
+** Variable referenced by name.
+* { int value }
+** Integer literal (32 or 64 bit).
+* { real value }
+** Floating point literal (float or double).
+* { list expr* }
+** List of expressions (array or struct literal).
+
+Structs Node:
+* { struct name body }
+** Struct definition (exists in structs list).
+* { union name body }
+** Struct definition (exists in structs list).
+* { enum name body }
+** Struct definition (exists in structs list).
+
