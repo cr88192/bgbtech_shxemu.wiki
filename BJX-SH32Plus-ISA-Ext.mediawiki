@@ -4,18 +4,25 @@ Idle: SH+ ISA Extension
 
 Addressing Modes:
 * Near: Address is inside of a 2GB segment window.
-** Addresses above the 2GB mark will be special.
+** Addresses above the 2GB mark will be special (OS/supervisor).
 ** Will use the normal SH ISA memory operations.
 * Far: The address is composed of a segment and offset.
 ** The segment will be a 32-bit value shifted left by 16 bits (giving a 48-bit address space).
 * Flat: Address is expressed as an explicit 64-bit address, of which the low 48 bits are used.
 
+The extended address calculations will be performed prior to feeding the address through the MMU.
+* This ISA extension will assume 32-bit addressing behavior rather than 29 bit addressing.
+* Loading a value into CSEG or DSEG will thus imply the use of 32-bit addressing if MMU is disabled.
+
 Near Mode:
-* LDS Rm, CSEG
-* LDS Rm, DSEG
-** Loads Rm into the CSEG or DSEG registers.
+* 4864 STSEG CSEG, R0
+* 4964 STSEG DSEG, R0
+** Store CSEG or DSEG into R0.
+* 4874 LDSEG R0, CSEG
+* 4974 LDSEG R0, DSEG
+** Loads R0 into the CSEG or DSEG registers.
 ** CSEG and DSEG give the base offset for near-mode memory operations.
-** Normal memory loads/stores will go through DSEG.
+** Normal memory loads/stores (including stack) will go through DSEG.
 ** CSEG will be used for instructions and PC-relative loads.
 
 Far-Mode:
@@ -29,11 +36,11 @@ Far-Mode:
 * 4374 MOVFAR.Q R1:R0, @(R5:R4)
 
 Flat-Mode:
-* 4464 MOVFLAT.B @(R4:R5), R0
-* 4564 MOVFLAT.W @(R4:R5), R0
-* 4664 MOVFLAT.L @(R4:R5), R0
-* 4764 MOVFLAT.Q @(R4:R5), R1:R0
-* 4474 MOVFLAT.B R0, @(R4:R)
-* 4574 MOVFLAT.W R0, @(R4:R5)
-* 4674 MOVFLAT.L R0, @(R4:R5)
-* 4774 MOVFLAT.Q R1:R0, @(R4:R5)
+* 4464 MOVFLAT.B @(R5:R4), R0
+* 4564 MOVFLAT.W @(R5:R4), R0
+* 4664 MOVFLAT.L @(R5:R4), R0
+* 4764 MOVFLAT.Q @(R5:R4), R1:R0
+* 4474 MOVFLAT.B R0, @(R5:R4)
+* 4574 MOVFLAT.W R0, @(R5:R4)
+* 4674 MOVFLAT.L R0, @(R5:R4)
+* 4774 MOVFLAT.Q R1:R0, @(R5:R4)
