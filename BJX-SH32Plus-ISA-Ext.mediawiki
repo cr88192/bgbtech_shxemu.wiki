@@ -19,5 +19,21 @@ Near Mode:
 ** CSEG will be used for instructions and PC-relative loads.
 
 Far-Mode:
-* MOVFAR.{B/W/L} @(R5:R4), R0
-* MOVFAR.{B/W/L} R0, @(R5:R4)
+* 4064 MOVFAR.B @(R5:R4), R0
+* 4164 MOVFAR.W @(R5:R4), R0
+* 4264 MOVFAR.L @(R5:R4), R0
+* 4364 MOVFAR.Q @(R5:R4), R1:R0
+* 4074 MOVFAR.B R0, @(R5:R4)
+* 4174 MOVFAR.W R0, @(R5:R4)
+* 4274 MOVFAR.L R0, @(R5:R4)
+* 4374 MOVFAR.Q R1:R0, @(R5:R4)
+
+Flat-Mode:
+* 4464 MOVFLAT.B @(R4:R5), R0
+* 4564 MOVFLAT.W @(R4:R5), R0
+* 4664 MOVFLAT.L @(R4:R5), R0
+* 4764 MOVFLAT.Q @(R4:R5), R1:R0
+* 4474 MOVFLAT.B R0, @(R4:R)
+* 4574 MOVFLAT.W R0, @(R4:R5)
+* 4674 MOVFLAT.L R0, @(R4:R5)
+* 4774 MOVFLAT.Q R1:R0, @(R4:R5)
