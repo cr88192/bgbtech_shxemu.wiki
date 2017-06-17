@@ -1,0 +1,23 @@
+Idle: SH+ ISA Extension
+* 48/64 bit addressing extension for existing 32-bit ISA.
+* Allows extended addressing while otherwise staying within the existing 32-bit ISA.
+
+Addressing Modes:
+* Near: Address is inside of a 2GB segment window.
+** Addresses above the 2GB mark will be special.
+** Will use the normal SH ISA memory operations.
+* Far: The address is composed of a segment and offset.
+** The segment will be a 32-bit value shifted left by 16 bits (giving a 48-bit address space).
+* Flat: Address is expressed as an explicit 64-bit address, of which the low 48 bits are used.
+
+Near Mode:
+* LDS Rm, CSEG
+* LDS Rm, DSEG
+** Loads Rm into the CSEG or DSEG registers.
+** CSEG and DSEG give the base offset for near-mode memory operations.
+** Normal memory loads/stores will go through DSEG.
+** CSEG will be used for instructions and PC-relative loads.
+
+Far-Mode:
+* MOVFAR.{B/W/L} @(R5:R4), R0
+* MOVFAR.{B/W/L} R0, @(R5:R4)
