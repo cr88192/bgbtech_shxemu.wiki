@@ -27,8 +27,8 @@ Extended Opcodes
 * 4m74 ! MOV.W Rm, @R0		//(Alt MOV.W, BJX1-64)
 ** 4o74 MOVFAR.{B/W/L} R0, @(R5:R4)
 
-* 4m45 MOVHI XRm, R0			//move XRn to R0
-* 4n55 MOVHI R0, XRn			//move R0 to XRn
+* 4n45 MOVHI R0, XRn			//move R0 to XRn
+* 4m55 MOVHI XRm, R0			//move XRn to R0
 
 Near Mode:
 * 4864 STSEG CSEG, R0
