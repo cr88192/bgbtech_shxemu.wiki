@@ -1,6 +1,11 @@
 Idle: SH+ ISA Extension
 * 48/64 bit addressing extension for existing 32-bit ISA.
-* Allows extended addressing while otherwise staying within the existing 32-bit ISA.
+* Allows extended addressing while otherwise staying mostly within the existing 32-bit ISA.
+
+Registers:
+* R0..R15: Normal GPRs
+* XR0..XR15: Upper-half of 64-bit BJX1 GPRs.
+** Normally not accessible directly.
 
 Addressing Modes:
 * Near: Address is inside of a 2GB segment window.
@@ -13,6 +18,17 @@ Addressing Modes:
 The extended address calculations will be performed prior to feeding the address through the MMU.
 * This ISA extension will assume 32-bit addressing behavior rather than 29 bit addressing.
 * Loading a value into CSEG or DSEG will thus imply the use of 32-bit addressing if MMU is disabled.
+
+Extended Opcodes
+* 4n44 ! EXTU.L Rn			//zero extend 32 -> 64 (zeroes XRn)
+* 4n54 ! EXTS.L Rn			//sign extend 32 -> 64 (sign ext's Rn to XRn)
+* 4n64 ! MOV.W @R0, Rn		//(Alt MOV.W, BJX1-64)
+** 4o64 MOVFAR.{B/W/L} @(R5:R4), R0
+* 4m74 ! MOV.W Rm, @R0		//(Alt MOV.W, BJX1-64)
+** 4o74 MOVFAR.{B/W/L} R0, @(R5:R4)
+
+* 4m45 MOVHI XRm, R0			//move XRn to R0
+* 4n55 MOVHI R0, XRn			//move R0 to XRn
 
 Near Mode:
 * 4864 STSEG CSEG, R0
