@@ -73,7 +73,7 @@ FPU (32-bit):
 *	The FPUSCR.SZ bit controls whether to copy a single or register pair.
 *	The FPUSCR.PR bit selects between Single and Split-Double calculations.
 
-FPU (64-bit):
+FPU (Old/Drop, 64-bit):
 *	The FPU registers are 64-bit.
 *	FPUSCR.SZ controls whether memory loads/stores are 32 or 64 bit.
 *	FPUSCR.PR controls whether Float or Double calculations are done.
