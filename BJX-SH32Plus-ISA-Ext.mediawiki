@@ -60,3 +60,14 @@ Flat-Mode:
 * 4574 MOVFLAT.W R0, @(R5:R4)
 * 4674 MOVFLAT.L R0, @(R5:R4)
 * 4774 MOVFLAT.Q R1:R0, @(R5:R4)
+
+
+Scratch
+* 8Cxx
+** 8C0x..8C3x: Prefixes
+** 8C0x: Op Mode Prefix
+*** QNMB
+*** Q: Quad Word Op
+*** N: Bit4 for Rn
+*** M: Bit4 for Rm
+*** B: Bit4 for Ro (3 Reg Ops), Update SR.JQ
