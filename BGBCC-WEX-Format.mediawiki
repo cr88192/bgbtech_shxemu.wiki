@@ -63,8 +63,6 @@ Load-time structures will overlap with ".bss", and may be variable.
 ** After loading, this space may be reclaimed.
 ** Alternately, the loader may use an alternate location at load-time.
 
-(?) After completing loading, the loader is to zero the memory between rva_imgread and rva_imgsize.
-
 
 == Directory ==
 
