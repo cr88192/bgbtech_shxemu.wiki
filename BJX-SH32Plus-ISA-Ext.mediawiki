@@ -64,6 +64,16 @@ Flat-Mode:
 
 === BJX1 Misc/Scratchpad ===
 
+SR:
+* DQ: Data Quad
+** Selects quadword forms of operations.
+** Extends arithmetic operations to 64 bits.
+** Selects quadword load for memory load/store ops.
+* JQ: Indicates 64-bit operating mode.
+** Enables use of 64-bit addressing.
+** Uses 64-bit forms of some load/store operations.
+** Uses quadword form of PC-rel loads.
+
 Scratch
 * 8Cxx
 ** 8C0x..8C3x: Prefixes
