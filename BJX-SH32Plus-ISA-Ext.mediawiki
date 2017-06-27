@@ -70,4 +70,5 @@ Scratch
 *** Q: Quad Word Op
 *** N: Bit4 for Rn
 *** M: Bit4 for Rm
-*** B: Bit4 for Ro (3 Reg Ops), Update SR.JQ
+*** B: Bit4 for Ro (3 Reg Ops)
+**** Update SR.JQ (Copy: Q -> SR.JQ)
