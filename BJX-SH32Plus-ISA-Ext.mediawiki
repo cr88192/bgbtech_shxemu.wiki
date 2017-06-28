@@ -73,7 +73,7 @@ SR Bits:
 *	0000_0200: M	//M Bit (Divide)
 *	0000_0400: / DMX
 *	0000_0800: / DMY
-*	0000_1000: ? DQ	//Data Quad
+*	0000_1000: DQ	//Data Quad
 *	0000_2000: / CS
 *	0000_4000: / BO
 *	0000_8000: FD	//FPU Disable
