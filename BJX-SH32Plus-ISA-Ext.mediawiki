@@ -6,6 +6,8 @@ Registers:
 * R0..R15: Normal GPRs
 * XR0..XR15: Upper-half of 64-bit BJX1 GPRs.
 ** Normally not accessible directly.
+** Implicitly have the same ABI rules as their 32-bit counterparts.
+
 
 Addressing Modes:
 * Near: Address is inside of a 2GB segment window.
@@ -96,22 +98,28 @@ SR:
 Scratch
 * 8Cxx
 ** 8C0x..8C3x: Prefixes
-** 8C0x: Op Mode Prefix (OPREX)
+** 8C0x: ? Op Mode Prefix (OPREX)
 *** QNMB
 *** Q: Quad Word Op
 *** N: Bit4 for Rn
 *** M: Bit4 for Rm
 *** B: Update SR.DQ (Copy: Q -> SR.DQ)
-*** Q/N/M apply to the following op.
+*** Q/N/M apply to the operation directly following the prefix.
+**** This may not be used with jumps and is not allowed in a delay slot.
 
 Effects of SR.DQ or OPREX.Q bit:
 * Extends 32-bit arithmetic ops to 64-bits.
+** Effects ADD, SUB, MOV, CMP*, AND/OR/XOR, ...
 * Selects QWord forms of operations (W/Q register-based ops).
 
 Effects of SR.JQ bit:
-* Extends 32-bit arithmetic ops to 64-bits.
 * Selects QWord forms of some operations (L/Q, W/Q PcRel ops).
+
+Effects of N and M bits:
+* Selects the high half of 64-bit GPRs with 32-bit operations.
+** Effectively, the 16x 64b GPRs may be accessed as 32x 32b.
 
 The use of 32 or 64-bit addressing will be controlled by the MMU setup.
 * If using a 29/32 bit addressing modes, only the low 32-bits of the register are used.
 * If using a 48-bit addressing mode, then full-width addresses are used if SR.JQ is set.
+** If JQ is clear, only the low 32 bits of the address is used.
