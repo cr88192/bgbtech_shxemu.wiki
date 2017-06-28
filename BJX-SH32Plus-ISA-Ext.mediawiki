@@ -71,9 +71,13 @@ SR Bits:
 *	0000_00F0: IM	//Interrupt Level Mask
 *	0000_0100: Q	//Q Bit (Divide)
 *	0000_0200: M	//M Bit (Divide)
+*	0000_0400: / DMX
+*	0000_0800: / DMY
+*	0000_1000: ? DQ	//Data Quad
 *	0000_2000: / CS
 *	0000_4000: / BO
 *	0000_8000: FD	//FPU Disable
+*	0FFF_0000: / RC	//Interrupt Level Mask
 *	1000_0000: BL	//Block Interrupts
 *	2000_0000: RB	//Register Bank Select
 *	4000_0000: MD	//User/Supervisor
