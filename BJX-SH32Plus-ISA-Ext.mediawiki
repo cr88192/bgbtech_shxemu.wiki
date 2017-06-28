@@ -98,7 +98,7 @@ SR:
 Scratch
 * 8Cxx
 ** 8C0x..8C3x: Prefixes
-** 8C0x: ? Op Mode Prefix (OPREX)
+** 8C0x: ? Op Mode Prefix (OPREX, Possible)
 *** QNMB
 *** Q: Quad Word Op
 *** N: Bit4 for Rn
@@ -106,6 +106,7 @@ Scratch
 *** B: Update SR.DQ (Copy: Q -> SR.DQ)
 *** Q/N/M apply to the operation directly following the prefix.
 **** This may not be used with jumps and is not allowed in a delay slot.
+**** This will only be allowed with 16-bit instruction forms.
 
 Effects of SR.DQ or OPREX.Q bit:
 * Extends 32-bit arithmetic ops to 64-bits.
