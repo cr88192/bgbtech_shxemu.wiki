@@ -20,7 +20,7 @@ Registers:
 *	FR0..FR15: FPU Registers (Bank A)
 *	XF0..XF15: FPU Registers (Bank B)
 
-*	XR0..XR15: Logical high half of 64-bit registers.
+*	RH0..RH15: Logical high half of 64-bit registers.
 **		Not normally used in 32-bit mode.
 **		Implicitly paired to R0..R15 in 64-bit mode.
 **		May be absent on 32-bit only cores.
@@ -44,16 +44,22 @@ Interrupt:
 *	Return from ISR swaps register banks, and restores SR and PC.
 
 SR Bits:
-*	0000_0001: T	//True/False Bit
-*	0000_0002: S	//Specifies MAC Saturation
-*	0000_00F0: IM	//Interrupt Level Mask
-*	0000_0100: Q	//Q Bit (Divide)
-*	0000_0200: M	//M Bit (Divide)
-*	0000_8000: FD	//FPU Disable
-*	1000_0000: BL	//Block Interrupts
-*	2000_0000: RB	//Register Bank Select
-*	4000_0000: MD	//User/Supervisor
-*	8000_0000: JQ	//Operate in 64-bit mode
+*	0000_0001: T		//True/False Bit
+*	0000_0002: S		//Specifies MAC Saturation
+*	0000_00F0: IM		//Interrupt Level Mask
+*	0000_0100: Q		//Q Bit (Divide)
+*	0000_0200: M		//M Bit (Divide)
+*	0000_0400: / DMX	//
+*	0000_0800: / DMY	//
+*	0000_1000: DQ		//Data Quad
+*	0000_2000: / CS		//
+*	0000_4000: / BO		//
+*	0000_8000: FD		//FPU Disable
+*	0FFF_0000: / RC		//
+*	1000_0000: BL		//Block Interrupts
+*	2000_0000: RB		//Register Bank Select
+*	4000_0000: MD		//User/Supervisor
+*	8000_0000: JQ		//Operate in 64-bit mode
 
 FPSCR bits:
 *	0000_0003: RM	//Rounding Mode
@@ -64,7 +70,7 @@ FPSCR bits:
 
 Address Space:
 *	Unsigned 29 or 32 bit.
-**	SH-2 Mode uses a 32-bit space
+**	SH-2 Mode uses a 29-bit space
 **	SH-4 Mode uses a 29-bit space
 ***		High 3 bits of address indicate access mode.
 ***		0/1/2/3: User-Mode, Cache+MMU
@@ -78,12 +84,6 @@ FPU (32-bit):
 *	FPU Registers are 32-bit and hold single or split-double values
 *	The FPUSCR.SZ bit controls whether to copy a single or register pair.
 *	The FPUSCR.PR bit selects between Single and Split-Double calculations.
-
-FPU (64-bit, Old):
-*	The FPU registers are 64-bit.
-*	FPUSCR.SZ controls whether memory loads/stores are 32 or 64 bit.
-*	FPUSCR.PR controls whether Float or Double calculations are done.
-*	For float, only half of the register is used.
 
 FPU (64-bit, New):
 *	NV SIMD Spec covers the FPU
@@ -142,6 +142,8 @@ Displacements:
 * disp4, disp8, and disp12 are zero extended.
 * disp8s is sign-extended.
 
+
+=== Base ISA ===
 
 If an instruction is preceded with a '/', it is not implemented, but more just to say what is there.
 
@@ -313,11 +315,11 @@ Basic I-Forms (16-bit)
 ***		4nM3 STC.L/Q Rm_B, @-Rn
 **	4--4
 ***		4n04 ROTL Rn
-***		4n14 ! ROT32 Rn				//Rn<->XRn
+***		4n14 ! ROT32 Rn				//Rn<->RHn
 ***		4-24 ROTCL Rn
 ***		4n34 ! SHLL4 Rn				//(Rn<<4)->Rn
-***		4n44 ! EXTU.L Rn			//zero extend 32 -> 64 (zeroes XRn)
-***		4n54 ! EXTS.L Rn			//sign extend 32 -> 64 (sign-extends to XRn)
+***		4n44 ! EXTU.L Rn			//zero extend 32 -> 64 (zeroes RHn)
+***		4n54 ! EXTS.L Rn			//sign extend 32 -> 64 (sign-extends to RHn)
 ***		4n64 ! MOV.W @R0, Rn		//(Alt MOV.W, BJX1-64)
 ****		MOVFAR/MOVFLAT			//(BJX1-32+)
 ***		4m74 ! MOV.W Rm, @R0		//(Alt MOV.W, BJX1-64)
@@ -332,8 +334,8 @@ Basic I-Forms (16-bit)
 ***		4n15 CMPPL Rn
 ***		4n25 ROTCR Rn
 ***		4n35 ! SHLR4 Rn				//(Rn>>4)->Rn
-***		4n45 ! MOVHI R0, XRn		//R0->XRn
-***		4m55 ! MOVHI XRm, R0		//XRm->R0
+***		4n45 ! MOVHI R0, RHn		//R0->RHn
+***		4m55 ! MOVHI RHm, R0		//RHm->R0
 
 ***             ..		
 ***		4n85 / CLIPU.W
@@ -366,7 +368,7 @@ Basic I-Forms (16-bit)
 ***		4n08 SHLL2 Rn
 ***		4n18 SHLL8 Rn
 ***		4n28 SHLL16 Rn
-***		4n38 ! SHLL32 Rn		//Rn->XRn, 0->Rn
+***		4n38 ! SHLL32 Rn		//Rn->RHn, 0->Rn
 ***		4-48 -
 ***		...
 ***		4-E8 -
@@ -375,7 +377,7 @@ Basic I-Forms (16-bit)
 ***		4n09 SHLR2 Rn
 ***		4n19 SHLR8 Rn
 ***		4n29 SHLR16 Rn
-***		4n39 ! SHLR32 Rn		//XRn->Rn, 0->XRn
+***		4n39 ! SHLR32 Rn		//RHn->Rn, 0->RHn
 
 ***		4mA9 / MOVUA.L @Rm, R0
 ***		4mE9 / MOVUA.L @Rm+, R0
@@ -454,10 +456,8 @@ Basic I-Forms (16-bit)
 **	8Bdd BF label
 **	8Cii ? LDSH8 #imm, R0			//R0=(R0 SHL 8)|Imm8
 **  8Cii XPFX2
-***		8C0x..8C3x					//Operation Prefix (OPFX)
-***		8C4x..8C7x xxxx				//32-bit Ops
-***		8C8x..8CBx xxxx				//48-bit Ops
-***		8CCx..8CFx xxxx				//64-bit Ops
+***		8C0x..8C7x xxxx				//32-bit I-Forms
+***		8C8x..8CFx xxxx				//64-bit I-Forms
 **	8Ddd BTS label
 **	8Eii XPFX0/Escape32			//Escape for 32 bit I-Forms
 ***		Combines with a following instruction to form a new one.
@@ -535,6 +535,9 @@ Basic I-Forms (16-bit)
 **	FnmE FMAC FRm, FRn
 **	F--F ! (BT Reserved-32)
 
+
+=== Misc 32-bit I-Forms ===
+
 32-bit I-Forms (currently unsupported, reserved):
 * 0ni0-iiii MOVI20 #imm, Rn
 * 0ni1-iiii MOVI20S #imm, Rn
@@ -581,11 +584,13 @@ Shift Super-Ops
 ** Unlike combiner-form, this will store the immediate into Rm.
 
 
+=== XPFX0 ===
+
 For XPFX0 I-Forms
-* The prefix will give the low bits of multi-part immediates for 32-bit I-Forms.
+* The prefix will give the high bits of multi-part immediates for 32-bit I-Forms.
 * The prefix opcode will comprise the high order bits of 64-bit I-Forms.
 ** Instruction words will be labeled as (0, 1) or (0, 1, 2, 3)
-* 8E34 EC12: MOV 0x1234, R12
+* 8E12 EC34: MOV 0x1234, R12
 * 8EEC 8E12  3456 789A: MOV 0x123456789A, R12
 * The endianess of each instruction WORD will depend on the target.
 * Words 2 and 3 will be swapped on little-endian targets.
@@ -754,6 +759,12 @@ XPFX0/Escape32 I-Forms
 *	8Eii-Enii MOV #imm16, Rn
 *	8Eoo-Fooo (Ext-FPU / WV-SIMD)
 
+
+=== (On Hold, May Drop) Escape64 ===
+
+( I currently don't plan to implement these 64-bit I-Forms )
+
+
 Escape 64 (BJX32: Values truncated to 32-bits)
 
 * 8E0n-8Em4-oddd-dddd MOV.B Rm, @(Rn,Ro,disp28)	//Move Byte Rm to Rn+(Ro+disp)
@@ -828,3 +839,108 @@ Escape 64 (BJX32: Values truncated to 32-bits)
 * 8EDn-8Edd-dddd-dddd MOV.L @(PC,disp40), Rn		//
 * 8EEn-8Eii-iiii-iiii MOV #imm40, Rn
 **	8EEn-8E00-iiii-iiii MOV #imm32, Rn				//(32-bit mode)
+
+
+=== XPFX2-OPREX: Explicit Reg/Size Forms ===
+
+XPFX2
+* 8C0e-xxxx: OPREX Prefix
+** Extends arithmetic operators with an explicit size and extended registers.
+* e: QNMB
+* Q: 0=Single/DWORD (.L or .S), 1=Double/QWORD (.Q or .D)
+** Arithmetic operations here will typically have an explicit size.
+* N: Bit 4 for Rn
+* M: Bit 4 for Rm
+** GPR: Selects Rn/RHn
+** FPR: Selects FRn/XFn
+* B: Bank/Ro/...
+** GPR: 0=BankA, 1=BankB
+** FPR: Reserved
+
+XPFX2 I-Forms
+* 0---
+* 1---
+**	8C0e-1nmd MOV.L Rm, @(Rn,disp5)		//Store DWord Rm to Rn+4*Disp
+**	8C0e-1nmd MOV.Q Rm, @(Rn,disp5)		//Store QWord Rm to Rn+8*Disp
+* 2---
+**	8C0e-2nm0 MOV.B Rm, @Rn			//Store Byte Rm to @Rn
+**	8C0e-2nm1 MOV.W/Q Rm, @Rn		//Store Word/Quad Rm to @Rn
+**	8C0e-2nm2 MOV.L Rm, @Rn			//Store Rm to @Rn
+**	8C0e-2nm3 -
+**	8C0e-2nm4 MOV.B Rm, @-Rn		//Store Rm to Byte @Rn then Rn=Rn-1
+**	8C0e-2nm5 MOV.W/Q Rm, @-Rn		//Store Rm to Word/Quad @Rn then Rn=Rn-2|8
+**	8C0e-2nm6 MOV.L Rm, @-Rn		//Store Rm to DWord @Rn then Rn=Rn-4
+**	8C0e-2nm7 -
+**	8C0e-2nm8 TST Rm, Rn			//Test Rm&Rn, updating SR.T
+**	8C0e-2nm9 AND Rm, Rn			//And Rm and Rn, Storing result in Rn
+**	8C0e-2nmA XOR Rm, Rn			//Xor Rm and Rn, Storing result in Rn
+**	8C0e-2nmB OR Rm, Rn				//Or Rm and Rn, Storing result in Rn
+**	8C0e-2nmC -
+**	8C0e-2nmD -
+**	8C0e-2nmE -
+**	8C0e-2nmF -
+* 3---
+**	8C0e-3nm0 CMPEQ Rm, Rn			//Compare for Equality
+**	8C0e-3nm2 CMPHS Rm, Rn			//Compare for unsigned Greater/Equal
+**	8C0e-3nm3 CMPGE Rm, Rn			//Compare for signed Greater/Equal
+**	8C0e-3nm6 CMPHI Rm, Rn			//Compare for unsigned Greater
+**	8C0e-3nm7 CMPGT Rm, Rn			//Compare for signed Greater
+**	8C0e-3nm8 SUB Rm, Rn				//Subtract
+**	8C0e-3nmA SUBC Rm, Rn			//Subtract, Carry -> T
+**	8C0e-3nmB SUBV Rm, Rn			//Subtract, Overflow -> T
+**	8C0e-3nmC ADD Rm, Rn				//Add
+**	8C0e-3nmE ADDC Rm, Rn			//Add with Carry, Carry -> T
+**	8C0e-3nmF ADDV Rm, Rn			//Add, Overflow -> T
+* 4---
+* 5---
+**	8C0e-5nmd MOV.L @(Rm,disp5), Rn		//Load DWord From Rm+4*Disp
+**	8C0e-5nmd MOV.Q @(Rm,disp5), Rn		//Load QWord From Rm+8*Disp
+* 6---
+**	8C0e-6nm0 MOV.B @Rm, Rn
+**	8C0e-6nm1 MOV.W/Q @Rm, Rn
+**	8C0e-6nm2 MOV.L @Rm, Rn
+**	8C0e-6nm3 MOV Rm, Rn
+**	8C0e-6nm4 MOV.B @Rm+, Rn
+**	8C0e-6nm5 MOV.W/Q @Rm+, Rn
+**	8C0e-6nm6 MOV.L @Rm+, Rn
+**	8C0e-6nm7 NOT Rm, Rn
+**	8C0e-6nm8 -
+**	8C0e-6nm9 -
+**	8C0e-6nmA NEGC Rm, Rn
+**	8C0e-6nmB NEG Rm, Rn
+**	8C0e-6nmC EXTU.B Rm, Rn
+**	8C0e-6nmD EXTU.W Rm, Rn
+**	8C0e-6nmE EXTS.B Rm, Rn
+**	8C0e-6nmF EXTS.W Rm, Rn
+
+
+=== XPFX2-TACB: Three Address Block ===
+
+* 8C3e-bnst						// 3-Address Binary Operator
+** e: QNST
+*** Q: 0=Single/DWORD, 1=Double/QWORD
+*** N: Bit 4 for Rn
+*** S: Bit 4 for Rs (or Shift Bit 5)
+*** T: Bit 4 for Rt (or Shift Bit 4)
+** 8C3e-0nst ADD Rs, Rt, Rn		// Rn=Rs+Rt
+** 8C3e-1nst SUB Rs, Rt, Rn		// Rn=Rs-Rt
+** 8C3e-2nst MUL Rs, Rt, Rn		// Rn=Rs*Rt
+** 8C3e-3nst AND Rs, Rt, Rn		// Rn=Rs&Rt
+** 8C3e-4nst OR  Rs, Rt, Rn		// Rn=Rs|Rt
+** 8C3e-5nst XOR Rs, Rt, Rn		// Rn=Rs^Rt
+** 8C3e-6nst SHLL Rs, Rt, Rn		// (Q=0|e=8) Rn=Rs<<Rt
+** 8C3e-6nsi SHLL.L Rs, imm5, Rn	// (Q=1&S=1) Rn=Rs<<imm5
+** 8C3e-6nsi SHLL.Q Rs, imm6, Rn	// (Q=1&N=1) Rn=Rs<<imm6
+** 8C3e-7nst SHLR Rs, Rt, Rn		// (Q=0|e=8) Rn=Rs>>Rt (Unsigned)
+** 8C3e-7nsi SHLR.L Rs, imm5, Rn	// (Q=1&S=1) Rn=Rs>>imm5 (Unsigned)
+** 8C3e-7nsi SHLR.Q Rs, imm6, Rn	// (Q=1&N=1) Rn=Rs>>imm6 (Unsigned)
+** 8C3e-8nst SHAR Rs, Rt, Rn		// (Q=0|e=8) Rn=Rs>>Rt (Signed)
+** 8C3e-8nsi SHAR.L Rs, imm5, Rn	// (Q=1&S=1) Rn=Rs>>imm5 (Signed)
+** 8C3e-8nsi SHAR.Q Rs, imm6, Rn	// (Q=1&N=1) Rn=Rs>>imm6 (Signed)
+** 8C3e-9nst -
+** 8C3e-Anst -
+** 8C3e-Bnst -
+** 8C3e-Cnst FADD FRs, FRt, FRn		// FRn=FRs+FRt
+** 8C3e-Dnst FSUB FRs, FRt, FRn		// FRn=FRs-FRt
+** 8C3e-Enst FMUL FRs, FRt, FRn		// FRn=FRs*FRt
+** 8C3e-Fnst FDIV FRs, FRt, FRn		// FRn=FRs/FRt
