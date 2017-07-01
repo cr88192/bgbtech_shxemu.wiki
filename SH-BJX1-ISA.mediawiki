@@ -1,3 +1,9 @@
+ISA:
+* This is a working spec for an extended version of the SH ISA.
+* Details here are subject to change without warning.
+
+
+=== Registers / Etc ===
 Registers:
 *	Registers will be 32/64 bits.
 **		BJX32: Mode using 32-bit registers/data.
