@@ -8,23 +8,26 @@ Redesign of the WVSIMD and NVSIMD Ideas.
 ** Rounding mode may select between variants of operations in SIMD mode.
 
 
+=== Registers ===
+
 Registers (VE=0):
 * FR0..FR15: Float Registers (Bank A)
 ** DR0/2/4/6/8/10/12/14: Double Registers (Bank A)
-* XF0..XF15: Float Registers (Bank B)
-** XD0/2/4/6/8/10/12/14: Double Registers (Bank B)
+* XF0..XF15: Float Registers
+** XD0/2/4/6/8/10/12/14: Double Registers
 * DRn operations will be able to access the XDn registers by setting the LSB of the register to 1.
 
 Registers (VE=1):
 * FR0..FR15: Float Registers (Bank A)
 * XF0..XF15: Float Registers (Bank B)
-** FR16..FR31 (Alias to XF0..XF16)
+** Will be also be addressable as FR16..FR31
 * DRn: Will consist of the pairs (FRn,FRn+1).
 ** DR0=FR0,FR1
 ** DR1=XF0,XF1 (Alias to XD0)
 ** DR2=FR2,FR3
 ** DR3=XF2,XF3 (Alias to XD2)
 * DX0..DX15: Will consist of the pairs (FRn,XFn).
+** FR will only effect 32-bit float operations.
 * XR0..XR7: Paired registers will be 128 bit (FR0,FR1,XF0,XF1)
 ** XR0=FR0,FR1,XF0,XF1
 ** XR1=FR2,FR3,XF2,XF3
@@ -42,7 +45,7 @@ FPSCR bits:
 * 0010_0000: SZ		//Load/Store Size
 * 0020_0000: FR		//Swap Float Register Banks A and B
 * 0040_0000: SW0	//Swap 0 (Swap Low/High DWords of DRn)
-* 0080_0000: SW1	//Swap 1 (Swap Low/High XRn halves)
+* 0080_0000: SW1	//Swap 1 (Swap Low/High YRn halves)
 * 0100_0000: VE		//Vector Enable
 
 Flags (VE=0)
@@ -52,14 +55,10 @@ Flags (VE=0)
 * FPSCR.PR: Selects between Float and Double operations.
 ** 0: Float (FRn)
 ** 1: Double (DRn)
-* FPSCR.FR
-** Swaps register banks A and B.
 * FPSCR.SW0
 ** Swap Low/High DWords on 64-bit load/store.
 ** 0: Loads DWORDs as (High,Low)
 ** 1: Loads DWORDs as (Low,High)
-* FPSCR.SW1
-** Reserved, Must Be 0
 
 Flags (VE=1)
 * FPSCR.SZ: Selects 32 or 64-bit vector.
@@ -75,8 +74,6 @@ Flags (VE=1)
 *** In packed float mode, operations would apply to a pair of floats.
 ** 10: Packed Long/Resv (DXn/XRn)
 ** 11: Packed Float/Double (DRn/XRn)
-* FPSCR.FR
-** Only effects FRn operations encoded using 16-bit I-Forms
 * FPSCR.SW0
 ** Swap Low/High DWords on 64-bit load/store.
 ** Swap DWord pairs for 128 bit load/store.
@@ -89,6 +86,9 @@ Flags (VE=1)
 
 Non-extended Instructions
 * Will function as in Mini-SIMD or FPU
+
+
+=== Mode and Operation Bits ===
 
 FPSCR SIMD Modes (SZ,PR,RM):
 * 0,0,00: 4x Packed Byte (FRn)
@@ -111,43 +111,41 @@ FPSCR SIMD Modes (SZ,PR,RM):
 
 V/VV (Arith):
 * 4 bit: zpmm
-* 8 bit: zpmmrrrr
-* 8 bit: zpmmxxrr (FRn/XFm)
+* 8 bit: zpmm-xyrr
 * z: SZ
 * p: PR
 * mm: RM
-* xx: Selects XFn (FRn/XFm Ops Only)
-** 00: FRm, FRn
-** 01: XFm, FRn
-** 10: FRm, XFn
-** 11: XFm, XFn
+* x: Bit4 of FRn (Reserved for 64/128 bit ops)
+* y: Bit4 of FRm (Reserved for 64/128 bit ops)
 * r: Reserved (0)
 
 
-VV (PMOV):
-* wwww-rrrr
+VV (FMOV/PMOV):
+* wwww-xyrr
 * wwww:
 ** 0000: FRm, FRn	//Copy FRn
 ** 0001:
-** 0010: XFm, FRn	//Copy XFm to FRn
+** 0010: / XFm, FRn	//Copy XFm to FRn
 ** 0011:  Rm, FRn	//Copy GPR to FRn
 ** 0100:
-** 0101: DRm, DRn	//Copy DRm to DRn
-** 0110:  Rm, DXn	//Copy GPR Pair to DXn
-** 0111:  Rm, DRn	//Copy GPR Pair to DRn
-** 1000: FRm, XFn 	//Copy FRm to XFn
-** 1001: DXm,  Rn	//Copy DXm to GPR
-** 1010: XFm, XFn	//Copy XFm to XFn
-** 1011: DRm, DXn	//Copy DRm to DXn (FR0,XF0)->(FR0,FR1)
+** 0101: DRm, DRn	//Copy DRn
+** 0110:  Rm, DXn	//Copy GPR to DXn
+** 0111:  Rm, DRn	//Copy GPR to DRn
+** 1000: / FRm, XFn	//Copy FRm to XFn
+** 1001: DXm,  Rn	//Copy DXm to GPR (Rn, RHn)
+** 1010: / XFm, XFn	//Copy XFm to XFn
+** 1011: ? DRm, DXn	//Copy DRm to DXn (FR0,XF0)->(FR0,FR1)
 ** 1100: FRm,  Rn	//Copy FRm to GPR
-** 1101: DRm,  Rn	//Copy DRm to GPR
-** 1110: DXm, DRn	//Copy DXm to DRn (FR0,FR1)->(FR0,XF0)
+** 1101: DRm,  Rn	//Copy DRm to GPR (Rn, RHn)
+** 1110: ? DXm, DRn	//Copy DXm to DRn (FR0,FR1)->(FR0,XF0)
 ** 1111: XRm, XRn	//Copy XRn (FR0,XF0,FR1,XF1)
+* x: Bit4 of Rn
+* y: Bit4 of Rm
+* r: Reserved (0)
 
 
 VV (PMOV.S):
-* wwrr
-* wwxr
+* wwxy
 * ww=00: FRn
 * ww=01: DRn
 ** Loads (FRn+0,FRn+1)
@@ -159,7 +157,8 @@ VV (PMOV.S):
 ** SW1 must be 0
 * ww=11: XRn
 ** Order depends on SW0 and SW1
-* x: Selects XRm/XRn
+* x: Bit4 of Rn
+* y: Bit4 of Rm
 
 PSHUF VV 8-bit:
 * wwttmmmm
@@ -173,18 +172,18 @@ PSHUF VV 8-bit:
 ** 8-elem: 8x 3b (24-bit)
 **
 * wwtt:
-** 0000: 4x Byte (FRn: Reg 4x2b)
-** 0001: 2x Word (FRn: Imm, Shuf2)
-** 0010: 4x Byte (FRn: Imm, Shuf4)
+** 0000: 4x Byte (Reg 4x2b)
+** 0001: 2x Word (Imm, Shuf2)
+** 0010: 4x Byte (Imm, Shuf4)
 ** 0011: Reserved
-** 0100: 8x Byte (DRn: Reg 8x3b)
-** 0101: 4x Word (DRn: Reg, 4x2b)
-** 0110: 2x DWord (DRn: Imm, Shuf2)
-** 0111: 4x Word (DRn: Imm, Shuf4)
-** 1000: 4x DWord (XRn: Imm, Shuf4)
-** 1001: 8x Word (XRn: Reg, 8x3b)
-** 1010: 4x DWord (XRn: Reg, 4x2b)
-** 1011: 2x QWord (XRn: Imm, Shuf2)
+** 0100: 8x Byte (Reg 8x3b)
+** 0101: 4x Word (Reg, 4x2b)
+** 0110: 2x DWord (Imm, Shuf2)
+** 0111: 4x Word (Imm, Shuf4)
+** 1000: 4x DWord (Imm, Shuf4)
+** 1001: 8x Word (Reg, 8x3b)
+** 1010: 4x DWord (Reg, 4x2b)
+** 1011: 2x QWord (Imm, Shuf2)
 ** 1100: Reserved
 ** 1101: Reserved
 ** 1110: Reserved
@@ -214,10 +213,23 @@ PSHUF (Shuf2: 4-bit, 2-elem)
 * 2: XY
 * 3: YY
 
-Special:
-* "LDS Rm, FPUL; FSTS FPUL, FRn" is super-op "FMOV.S Rm, FRn"
-* "FLDS FRm, FPUL; STS FPUL, Rn" is super-op "FMOV.S FRm, Rn"
-** The contents of FPUL will be undefined if used when FPSCR.VE=1.
+PSETMD 4-bit
+* imm4=zpmm
+** z: FPSCR.SZ
+** p: FPSCR.PR
+** mm: Rounding Mode
+
+PSETMD 12-bit
+* imm12=000v-wwfz-pdmm
+* v: VE
+* ww: Swap Mode
+* f: FR
+* z: SZ
+* p: PR
+* d: DN
+* mm: Rounding Mode
+* Other bits for FPSCR are cleared to 0.
+
 
 Notes:
 * Packed integer arithmetic will be modular.
@@ -229,6 +241,9 @@ Notation:
 * V: Operation in Vector Mode (VE=1)
 * IV: Operation specific to integer vectors
 * FV: Operation specific to floating point vectors
+
+
+=== Instructions (16-bit I-Forms) ===
 
 Instructions
 * F---
@@ -318,37 +333,37 @@ Instructions
 ****			FCFD / FSCA			//
 ****			FDFD / FTRV2
 ****			FEFD / FSCA			//
-**	FnmE
-***		FnmE FMAC	//S: Float Multiply Accumulate
-***		FnmE Reserved	//V
+**	FnmE ? (Reserved Ops)
 **	FooF ? (Escape 32 for FPU/SIMD Ops)
 
+
+=== Instructions (32-bit I-Forms) ===
 
 Instructions (Extended)
 * F---
 ** 8Evv-Fnm0
-***		8Ev0-Fnm0 FADD FRm, FRn		//S: Float Add
-***		8Ev0-Fnm0 PADD FRm, FRn		//V: Packed Add (I=Modular)
+***		8Evv-Fnm0 FADD FRm, FRn		//S: Float Add
+***		8Evv-Fnm0 PADD FRm, FRn		//V: Packed Add (I=Modular)
 ** 8Evv-Fnm1
-***		8Ev0-Fnm1 FSUB FRm, FRn		//S: Float Sub
-***		8Ev0-Fnm1 PSUB FRm, FRn		//V: Packed Sub (I=Modular)
+***		8Evv-Fnm1 FSUB FRm, FRn		//S: Float Sub
+***		8Evv-Fnm1 PSUB FRm, FRn		//V: Packed Sub (I=Modular)
 ** 8Evv-Fnm2
-***		8Ev0-Fnm2 FMUL FRm, FRn		//FS: Float Mul
-***		8Ev0-Fnm2 PMULL FRm, FRn	//IV: Packed Mul (Keep Low Bits)
-***		8Ev0-Fnm2 PFMUL FRm, FRn	//FV: Packed Float Mul
+***		8Evv-Fnm2 FMUL FRm, FRn		//FS: Float Mul
+***		8Evv-Fnm2 PMULL FRm, FRn	//IV: Packed Mul (Keep Low Bits)
+***		8Evv-Fnm2 PFMUL FRm, FRn	//FV: Packed Float Mul
 ** 8Evv-Fnm3
-***		8Ev0-Fnm3 FDIV FRm, FRn		//FS: Packed Mul (Keep High Bits)
-***		8Ev0-Fnm3 PMULH FRm, FRn	//IV: Packed Mul (Keep High Bits)
-***		8Ev0-Fnm3 PFDIV FRm, FRn	//FV: Packed Float Div
+***		8Evv-Fnm3 FDIV FRm, FRn		//FS: Packed Mul (Keep High Bits)
+***		8Evv-Fnm3 PMULH FRm, FRn	//IV: Packed Mul (Keep High Bits)
+***		8Evv-Fnm3 PFDIV FRm, FRn	//FV: Packed Float Div
 ** 8Evv-Fnm4
-***		8Ev0-Fnm4 FCMPEQ FRm, FRn	//FS: Compare Equal
-***		8Ev0-Fnm4 PADDS FRm, FRn	//IV: Packed Add (Signed Saturate)
-***		8Ev0-Fnm4 Reserved			//FV: Reserved
+***		8Evv-Fnm4 FCMPEQ FRm, FRn	//FS: Compare Equal
+***		8Evv-Fnm4 PADDS FRm, FRn	//IV: Packed Add (Signed Saturate)
+***		8Evv-Fnm4 Reserved			//FV: Reserved
 
 ** 8Evv-Fnm5
-***		8Ev0-Fnm5 FCMPGT FRm, FRn	//FS: Compare Greater
-***		8Ev0-Fnm5 PADDU FRm, FRn	//IV: Packed Add (Unsigned Saturate)
-***		8Ev0-Fnm5 Reserved			//FV: Reserved
+***		8Evv-Fnm5 FCMPGT FRm, FRn	//FS: Compare Greater
+***		8Evv-Fnm5 PADDU FRm, FRn	//IV: Packed Add (Unsigned Saturate)
+***		8Evv-Fnm5 Reserved			//FV: Reserved
 
 **	8Evo-Fnm6 PMOV.S @(Rm,Ro), FRn
 **	8Evo-Fnm7 PMOV.S FRm, @(Rn,Ro)
@@ -357,7 +372,7 @@ Instructions (Extended)
 **	8Evd-FnmA PMOV.S FRm, @(Rn,disp4)
 **	8Ev0-FnmB PMOV.S FRm, @-Rn
 
-** 8Evv-FnmC
+** 8Ev0-FnmC
 ***		8Evv-FnmC FMOV FRm, FRn		//S: FPU MOV
 ***		8Evv-FnmC PMOV FRm, FRn		//V: Packed MOV
 
@@ -393,8 +408,11 @@ Instructions (Extended)
 ****			FCFD / FSCA			//
 ****			FDFD / FTRV2
 ****			FEFD / FSCA			//
-**	8Evv-FnmE ?
-**      8Evv-FooF ? (Escape 64)
+**	FnmE FMAC FRm, FRn
+**	FooF ? (Escape 32 for FPU/SIMD Ops)
+
+
+=== Instructions (Drop, 64-bit I-Forms) ===
 
 64-Bit I-Forms
 *	8EFn-8Em6-vodd-dddd PMOV.S @(Ro,Rm,disp24), FRn
@@ -404,20 +422,3 @@ Instructions (Extended)
 *	8EFn-8EmA-vddd-dddd PMOV.S FRm, @(Rn,disp28)
 * 	8EFn-8EmB-vddd-dddd PMOV.S -
 
-
-PSETMD 4-bit
-* imm4=zpmm
-** z: FPSCR.SZ
-** p: FPSCR.PR
-** mm: Rounding Mode
-
-PSETMD 12-bit
-* imm12=000v-wwfz-pdmm
-* v: VE
-* ww: Swap Mode
-* f: FR
-* z: SZ
-* p: PR
-* d: DN
-* mm: Rounding Mode
-* Other bits for FPSCR are cleared to 0.
