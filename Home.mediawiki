@@ -8,10 +8,12 @@ Graphics:
 * [[ConGFX0|Console Graphics Escapes]]
 * [[Video Registers]]
 
-Possible:
+BJX1 ISA:
 * [[SH-BJX1-ISA|BJX1: Extended SuperH ISA]]
 ** Adds 32 and 64 bit I-Forms.
-** Aims to retain backwards compatibility with SH4.
+** Aims to retain some level of backwards compatibility with SH4.
+* [[BJX1_IsaDesc|BJX1 ISA With Descriptions]]
+** Aims to describe the instruction set organized categorically.
 * [[SHx-Mini-SIMD|Simplistic SIMD Extension for SH and BJX1]]
 ** More intended as a special-case extension than for general use.
 * [[BJX1-WV_SIMD|Possible BJX1 Extension for 128-bit SIMD]]
