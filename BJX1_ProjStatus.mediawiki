@@ -1,0 +1,7 @@
+Working Status for BJX1 features.
+
+Comparing BJX1-32 with SH4:
+* While helpful, I am left with the observation that the extensions can't compensate for a weak codegen.
+
+Status of BJX1-64:
+* There is not currently a sufficiently complete implementation to determine tradeoffs.
