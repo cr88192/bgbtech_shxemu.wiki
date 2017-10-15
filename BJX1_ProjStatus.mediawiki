@@ -5,3 +5,7 @@ Comparing BJX1-32 with SH4:
 
 Status of BJX1-64:
 * There is not currently a sufficiently complete implementation to determine tradeoffs.
+
+Status, 10/15/2017:
+* Quake1, BJX1, 423338 bytes.
+* Quake1, SH4, 492824 bytes.
