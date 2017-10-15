@@ -7,5 +7,9 @@ Status of BJX1-64:
 * There is not currently a sufficiently complete implementation to determine tradeoffs.
 
 Status, 10/15/2017:
-* Quake1, BJX1, 423338 bytes.
-* Quake1, SH4, 492824 bytes.
+* Quake1, BJX1, 423338 bytes '.text', 463kB binary.
+* Quake1, SH4, 492824 bytes '.text', 558kB binary.
+* Quake1, SH4 "GCC -Os" stripped, 476kB binary.
+* For reference, i386
+** Quake1, i386 orig MS-DOS, 395kB binary.
+** Quake1, i386 "MSVC /Os", 615kB binary.
