@@ -14,8 +14,7 @@ BJX1 ISA:
 ** Aims to retain some level of backwards compatibility with SH4.
 * [[BJX1_IsaDesc|BJX1 ISA With Descriptions]]
 ** Aims to describe the instruction set organized categorically.
-* Replaced [[SHx-Mini-SIMD|Simplistic SIMD Extension for SH and BJX1]]
-** More intended as a special-case extension than for general use.
-* Drop [[BJX1-WV_SIMD|Possible BJX1 Extension for 128-bit SIMD]]
+* [[BJX1 NV_SIMD1|SIMD Extension for BJX1]]
+** Optional feature, SIMD Extension to the FPU.
 ** Will not be part of the core ISA for BJX1.
 * [[BJX1_ProjStatus|BJX1 Project Thoughts/TODO/Status]]
