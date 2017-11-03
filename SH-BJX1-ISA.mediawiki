@@ -308,7 +308,7 @@ The 32-bit I-Forms will be organized into block-ranges.
 * CFxx, XPFZ1 (BJX1-64 Only)
 * FxxF, XPFV0 (FPU/SIMD)
 
-XPFZ0/1 will be reserved for very-wide I-Forms (64 and 32-bit).
+XPFZ0/1 will be reserved for very-wide I-Forms (64 and 48-bit).
 
 
 === Base 16-bit I-Forms ===
@@ -913,25 +913,25 @@ XPFX0/Escape32 I-Forms
 ***			8Est-4n33 AND./Q Rs, Rt, Rn		// Rn=Rs&Rt
 ***			8Est-4n43 OR./Q  Rs, Rt, Rn		// Rn=Rs|Rt
 ***			8Est-4n53 XOR./Q Rs, Rt, Rn		// Rn=Rs^Rt
-***			8Est-4n63 SHLL./Q Rs, Rt, Rn	// Rn=Rs<<Rt
-***			8Est-4n73 SHLR./Q Rs, Rt, Rn	// Rn=Rs>>Rt (Unsigned)
-***			8Est-4n83 SHAR./Q Rs, Rt, Rn	// Rn=Rs>>Rt (Signed)
-***			8Est-4n93 -
+***			8Est-4n63 SHLL./Q Rs, Rt, Rn	// Rn=Rs SHLD Rt
+***			8Est-4n73 SHLR./Q Rs, Rt, Rn	// Rn=Rs SHLD -Rt
+***			8Est-4n83 SHAR./Q Rs, Rt, Rn	// Rn=Rs SHAD -Rt
+***			8Est-4n93 SHAL./Q Rs, Rt, Rn	// Rn=Rs SHAD Rt
 ***			8Est-4nA3 -
 ***			8Est-4nB3 -
-***			8Est-4nC3 FADD FRs, FRt, FRn		// FRn=FRs+FRt
-***			8Est-4nD3 FSUB FRs, FRt, FRn		// FRn=FRs-FRt
-***			8Est-4nE3 FMUL FRs, FRt, FRn		// FRn=FRs*FRt
-***			8Est-4nF3 FDIV FRs, FRt, FRn		// FRn=FRs/FRt
+***			8Est-4nC3 FADD FRs, FRt, FRn	// FRn=FRs+FRt
+***			8Est-4nD3 FSUB FRs, FRt, FRn	// FRn=FRs-FRt
+***			8Est-4nE3 FMUL FRs, FRt, FRn	// FRn=FRs*FRt
+***			8Est-4nF3 FDIV FRs, FRt, FRn	// FRn=FRs/FRt
 **		8Exx-4xx4
-***			8Eii-4n84 ? MOV.B #imm, @Rn			//Store Imm to memory
-***			8Eii-4n94 ? MOV.W #imm, @Rn			//
-***			8Eii-4nA4 ? MOV.L #imm, @Rn			//
-***			8Eii-4nB4 ? MOV.Q #imm, @Rn			//
-***			8Eii-4nC4 ? MOV.B #imm, @-Rn			//Store Imm to memory (Dec)
-***			8Eii-4nD4 ? MOV.W #imm, @-Rn			//
-***			8Eii-4nE4 ? MOV.L #imm, @-Rn			//
-***			8Eii-4nF4 ? MOV.Q #imm, @-Rn			//
+***			8Eii-4n84 ?/ MOV.B #imm, @Rn	//Store Imm to memory
+***			8Eii-4n94 ?/ MOV.W #imm, @Rn	//
+***			8Eii-4nA4 ?/ MOV.L #imm, @Rn	//
+***			8Eii-4nB4 ?/ MOV.Q #imm, @Rn	//
+***			8Eii-4nC4 ?/ MOV.B #imm, @-Rn	//Store Imm to memory (Dec)
+***			8Eii-4nD4 ?/ MOV.W #imm, @-Rn	//
+***			8Eii-4nE4 ?/ MOV.L #imm, @-Rn	//
+***			8Eii-4nF4 ?/ MOV.Q #imm, @-Rn	//
 **		8Edd-4mb5 ? BRxx Rm, disp8
 ***			b=0, BREQ	(Rm==0)
 ***			b=1, BRNE	(Rm!=0)
