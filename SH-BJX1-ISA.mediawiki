@@ -915,8 +915,8 @@ XPFX0/Escape32 I-Forms
 ***			8Est-4n53 XOR./Q Rs, Rt, Rn		// Rn=Rs^Rt
 ***			8Est-4n63 SHLL./Q Rs, Rt, Rn	// Rn=Rs SHLD Rt
 ***			8Est-4n73 SHLR./Q Rs, Rt, Rn	// Rn=Rs SHLD -Rt
-***			8Est-4n83 SHAR./Q Rs, Rt, Rn	// Rn=Rs SHAD -Rt
-***			8Est-4n93 SHAL./Q Rs, Rt, Rn	// Rn=Rs SHAD Rt
+***			8Est-4n83 SHAL./Q Rs, Rt, Rn	// Rn=Rs SHAD Rt
+***			8Est-4n93 SHAR./Q Rs, Rt, Rn	// Rn=Rs SHAD -Rt
 ***			8Est-4nA3 -
 ***			8Est-4nB3 -
 ***			8Est-4nC3 FADD FRs, FRt, FRn	// FRn=FRs+FRt
