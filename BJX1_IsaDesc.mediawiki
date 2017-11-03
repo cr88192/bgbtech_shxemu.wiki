@@ -699,8 +699,8 @@ BJX1
 * 8Edd-2nm0  MOV.B Rm, @(Rn, disp8s)
 * 8Eod-0nmC  MOV.B @(Rm, Ro, disp4), Rn
 * 8Edd-6nm0  MOV.B @(Rm, disp8s), Rn
-* 8Eii-4n84  MOV.B #imm, @Rn
-* 8Eii-4nC4  MOV.B #imm, @-Rn
+* 8Eii-4n84 ?/ MOV.B #imm, @Rn
+* 8Eii-4nC4 ?/ MOV.B #imm, @-Rn
 * 8Emo-4n40  MOV.B Rm, @(Rn, Ro)
 * 8Emo-4nC0  MOV.B @(Rm, Ro), Rn
 
@@ -739,8 +739,8 @@ BJX1
 * 8Eod-0nmE  MOV.L @(Rm, Ro, disp4), Rn
 * 8Edd-5nmo  MOV.L @(Rm, Ro, disp8s), Rn
 * 8Edd-6nm2  MOV.L @(Rm, disp8s), Rn
-* 8Eii-4nA4  MOV.L #imm, @Rn
-* 8Eii-4nE4  MOV.L #imm, @-Rn
+* 8Eii-4nA4 ?/ MOV.L #imm, @Rn
+* 8Eii-4nE4 ?/ MOV.L #imm, @-Rn
 * 8Emo-4n60  MOV.L Rm, @(Rn, Ro)
 * 8Emo-4nE0  MOV.L @(Rm, Ro), Rn
 
@@ -780,8 +780,8 @@ BJX1
 * 8Eod-0nm7  MOV.Q Rm, @(Rn, Ro, disp4)
 * 8Eod-0nmF  MOV.Q @(Rm, Ro, disp4), Rn
 * 8Edd-2nm3  MOV.Q Rm, @(Rn, disp8s)
-* 8Eii-4nB4  MOV.Q #imm, @Rn
-* 8Eii-4nF4  MOV.Q #imm, @-Rn
+* 8Eii-4nB4 ?/ MOV.Q #imm, @Rn
+* 8Eii-4nF4 ?/ MOV.Q #imm, @-Rn
 * 8Edd-6nm3  MOV.Q @(Rm, disp8s), Rn
 * 8Emo-4n70  MOV.Q Rm, @(Rn, Ro)
 * 8Emo-4nF0  MOV.Q @(Rm, Ro), Rn
@@ -824,8 +824,8 @@ BJX1
 * 8Edd-2nm1  MOV.W Rm, @(Rn, disp8s)
 * 8Eod-0nmD  MOV.W @(Rm, Ro, disp4), Rn
 * 8Edd-6nm1  MOV.W @(Rm, disp8s), Rn
-* 8Eii-4n94  MOV.W #imm, @Rn
-* 8Eii-4nD4  MOV.W #imm, @-Rn
+* 8Eii-4n94 ?/ MOV.W #imm, @Rn
+* 8Eii-4nD4 ?/ MOV.W #imm, @-Rn
 * 8Emo-4n50  MOV.B Rm, @(Rn, Ro)
 * 8Emo-4nD0  MOV.B @(Rm, Ro), Rn
 
