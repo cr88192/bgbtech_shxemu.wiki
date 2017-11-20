@@ -18,4 +18,4 @@ BJX1 ISA:
 ** Optional feature, SIMD Extension to the FPU.
 ** Will not be part of the core ISA for BJX1.
 * [[BJX1_ProjStatus|BJX1 Project Thoughts/TODO/Status]]
-* [[BGBCC-SHx-ABI: BGBCC/BJX1 ABI]]
+* [[BGBCC-SHx-ABI|BGBCC/BJX1 ABI]]
