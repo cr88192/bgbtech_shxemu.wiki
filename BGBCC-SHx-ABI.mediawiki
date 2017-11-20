@@ -136,6 +136,16 @@ Structure Return
 * For other structures, a return address will be passed in R2.
 
 
+=== BJX1-64u ABI ===
+
+BJX1-64u will be a subset of BJX1-64.
+* Only R0..R15 are supported.
+** Register use will be similar to the 32-bit ABI.
+* Only 16-bit instruction forms are allowed in BJX1-64u.
+* FPU is optional.
+* Otherwise it is similar to the 64-bit ABI.
+
+
 === FDPIC ABI ===
 
 FDPIC will reserve R12 as a GOT or Context Pointer.
