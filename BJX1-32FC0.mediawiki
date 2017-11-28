@@ -1729,14 +1729,6 @@ BJX1
 Load Unsigned Word.
 
 
-=== MOVU.L ===
-
-BJX1
-* 8Edd-6nmE  MOVU.L @(Rm, disp8s), Rn
-
-Load Unsigned DWord.
-
-
 === MUL (3R) ===
 
 BJX1
