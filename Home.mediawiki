@@ -19,3 +19,4 @@ BJX1 ISA:
 ** Will not be part of the core ISA for BJX1.
 * [[BJX1_ProjStatus|BJX1 Project Thoughts/TODO/Status]]
 * [[BGBCC-SHx-ABI|BGBCC/BJX1 ABI]]
+* [[BJX1-32FC0|BJX1-32 Freeze Candidate 0]]
