@@ -2280,7 +2280,7 @@ Register Numbering:
 ** DR0, XD0, DR2, XD2, .., DR14, XD14
 
 
-=== FABS ===
+==== FABS ====
 
 All
 * Fn5D       FABS FRn            (PR=0, VE=0)
@@ -2289,16 +2289,19 @@ All
 Absolute of Float/Double
 
 
-=== FADD ===
+==== FADD ====
 
 All
 * Fnm0       FADD FRm, FRn       (PR=0, VE=0)
 * Fnm0       FADD DRm, DRn       (PR=1, VE=0)
 
+BJX1
+* 8Est-4nC3  FADD FRs, FRt, FRn
+
 Add FRm to FRn.
 
 
-=== FCMPEQ ===
+==== FCMPEQ ====
 
 All
 * Fnm4       FCMPEQ FRm, FRn     (PR=0, VE=0)
@@ -2307,7 +2310,7 @@ All
 Compare FRm and FRn for equality.
 
 
-=== FCMPGT ===
+==== FCMPGT ====
 
 All
 * Fnm5       FCMPGT FRm, FRn     (PR=0, VE=0)
@@ -2317,7 +2320,7 @@ Compare FRm and FRn.
 Sets SR.T if FRn is greater than FRm.
 
 
-=== FCNVDS ===
+==== FCNVDS ====
 
 All
 * FmBD       FCNVDS DRm, FPUL    (PR=1, VE=0)
@@ -2325,7 +2328,7 @@ All
 Convert Double to Float.
 
 
-=== FCNVSD ===
+==== FCNVSD ====
 
 All
 * FnAD       FCNVSD FPUL, DRn    (PR=1, VE=0)
@@ -2333,14 +2336,17 @@ All
 Convert Float to Double.
 
 
-=== FDIV ===
+==== FDIV ====
 
 All
 * Fnm3       FDIV FRm, FRn       (PR=0, VE=0)
 * Fnm3       FDIV DRm, DRn       (PR=1, VE=0)
 
+BJX1
+* 8Est-4nF3  FDIV FRs, FRt, FRn
 
-=== FLDI0 ===
+
+==== FLDI0 ====
 
 All
 * Fn8D       FLDI0 FRn           (PR=0, VE=0)
@@ -2351,7 +2357,7 @@ BJX1
 Load 0.0 into FRn.
 
 
-=== FLDI1 ===
+==== FLDI1 ====
 
 All
 * Fn8D       FLDI1 FRn           (PR=0, VE=0)
@@ -2362,7 +2368,7 @@ BJX1
 Load 1.0 into FRn.
 
 
-=== FLDS ===
+==== FLDS ====
 
 All
 * Fm1D       FLDS FRm, FPUL
@@ -2370,7 +2376,7 @@ All
 Move FRm to FPUL.
 
 
-=== FLOAT ===
+==== FLOAT ====
 
 All
 * Fn2D       FLOAT FPUL, FRn     (PR=0, VE=0)
@@ -2379,20 +2385,20 @@ All
 Int to Float
 
 
-=== FMAC ===
+==== FMAC ====
 
 All (PR=0, VE=0)
 * FnmE       FMAC FRm, FRn
 
 
-=== FMOV ===
+==== FMOV ====
 
 All
 * FnmC       FMOV FRm, FRn       (SZ=0)
 * FnmC       FMOV DRm, DRn       (SZ=1)
 
 
-=== FMOV.S ===
+==== FMOV.S ====
 
 All (SZ=0)
 * Fnm6       FMOV.S @(R0, Rm), FRn
@@ -2411,7 +2417,7 @@ BJX1 (SZ=0)
 * 8Emo-4n3E  FMOV.S FRm, @(Rn, Ro)
 
 
-=== FMOV / FMOV.D ===
+==== FMOV / FMOV.D ====
 
 All (SZ=1)
 * Fnm6       FMOV @(R0, Rm), DRn
@@ -2433,14 +2439,17 @@ If PR=0, the words are loaded in Hi,Lo (reversed) order for double.
 If PR=1, the words are loaded in the correct order.
 
 
-=== FMUL ===
+==== FMUL ====
 
 All
 * Fnm2       FMUL FRm, FRn       (PR=0, VE=0)
 * Fnm2       FMUL DRm, DRn       (PR=1, VE=0)
 
+BJX1
+* 8Est-4nE3  FMUL FRs, FRt, FRn
 
-=== FNEG ===
+
+==== FNEG ====
 
 All
 * Fn4D       FNEG FRn            (PR=0, VE=0)
@@ -2449,7 +2458,7 @@ All
 Negate Float/Double.
 
 
-=== FSQRT ===
+==== FSQRT ====
 
 All
 * Fn6D       FSQRT FRn           (PR=0, VE=0)
@@ -2458,14 +2467,17 @@ All
 Square Root.
 
 
-=== FSUB ===
+==== FSUB ====
 
 All
 * Fnm1       FSUB FRm, FRn       (PR=0, VE=0)
 * Fnm1       FSUB DRm, DRn       (PR=1, VE=0)
 
+BJX1
+* 8Est-4nD3  FSUB FRs, FRt, FRn
 
-=== PSETMD4 ===
+
+==== PSETMD4 ====
 
 BJX1
 * FiDD       PSETMD4 #imm4
@@ -2487,7 +2499,7 @@ Imm4
 ** Other bits for FPSCR are left as-is.
 
 
-=== FTRC ===
+==== FTRC ====
 
 All
 * Fm3D       FTRC FRm, FPUL      (PR=0, VE=0)
@@ -2496,7 +2508,7 @@ All
 Float to Int.
 
 
-=== LDHF16 ===
+==== LDHF16 ====
 
 BJX1
 * 4m71       LDHF16 Rm, FPUL
@@ -2520,7 +2532,7 @@ This immediate form does not support Inf, NaN, or Denormals.
  FPUL<=tmp
 
 
-=== LDIF16 ===
+==== LDIF16 ====
 
 * 8Eii-8Cii  LDIF16 #imm16, FPUL
 
@@ -2531,7 +2543,7 @@ Load Imm16 into high bits of FPUL, filling the low bits with zeroes.
  FPUL<=tmp
 
 
-=== STHF16 ===
+==== STHF16 ====
 
 BJX1
 * 4n61     STHF16 FPUL, Rn
