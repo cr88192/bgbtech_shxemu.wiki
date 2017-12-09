@@ -169,6 +169,7 @@ Address Space (BJX1-64):
 **  10_0000_0000..9F_FFFF_FFFF: RAM (High Range)
 ***   10_0000_0000..10_FFFF_FFFF: Identity map with low-range RAM addresses.
 ***   This range need only exist if target has more than 4GB of RAM.
+**  A0_0000_0000..DF_FFFF_FFFF: MMIO (High Range)
 
 
 MMU: An MMU may be used. It will be logically based on page-tables.
