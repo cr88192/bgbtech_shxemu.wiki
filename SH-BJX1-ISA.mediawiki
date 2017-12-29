@@ -39,6 +39,39 @@ Registers:
 		Transistions between user and supervisor mode Flip Banks A and B.
 		User or Supervisor mode determines which bank R0..R7 map to.
 
+Status Register (SRn)
+* SR0, MACH
+* SR1, MACL
+* SR2, PR
+* SR3, SGR
+* SR4
+* SR5, FPUL
+* SR6, FPSCR
+* SR7
+* ..
+* SR15, DBR
+
+Control Registrer (CRn)
+* CR0, SR
+* CR1, GBR
+* CR2, VBR
+* CR3, SSR
+* CR4, SPC
+* CR5
+* CR6
+* CR7 PC
+
+Hidden Control Registers
+* CR8, MMUCR
+* CR9, PTEH
+* CR10, PTEL
+* CR11, TTB
+* CR12, TEA
+* CR13, TRAEVT
+* CR14, EXPEVT
+* CR15, INTEVT
+
+
 Interrupt:
 *	Saves PC in SPC
 *	Saves SR in SSR
@@ -103,7 +136,9 @@ Profiles:
 ** Will contain the basic SH4 ISA as a subset.
 * BJX1-64: Will be the 64-bit operating mode.
 ** BJX1-64A: Will contain most functionality from BJX1-64.
+** BJX1-64B: Will only have R0-R15.
 ** BJX1-64u: Will be a subset only containing 16-bit instruction forms.
+*** Will only have R0-R15.
 
 BJX1-32:
 * Operation is mostly equivalent to SH4.
@@ -465,8 +500,8 @@ The 32-bit I-Forms will be organized into block-ranges.
 * 8Cxx, XPFX2
 * 8Exx, XPFX0
 * CCxx, XPFY0 (BJX1-64 Only)
-* CDxx, XPFY1 (BJX1-64 Only)
-* CExx, XPFZ0 (BJX1-64 Only, 64-bit I-Form)
+* CDxx, XPFZ0 (BJX1-64 Only, 64-bit I-Form)
+* CExx, XPFY1 (BJX1-64 Only)
 * CFxx, XPFZ1 (BJX1-64 Only, 48-bit I-Form)
 * FxxF, XPFV0 (FPU/SIMD)
 
@@ -1273,7 +1308,7 @@ These blocks only exists in BJX1-64A Profile.
 * CC7x-xxxx  -
 
 
-=== XPFY0-OPREX: Explicit Reg/Size Forms (BJX1-64 Only) ===
+=== XPFY0-OPREX: Explicit Reg/Size Forms (BJX1-64A Only) ===
 
 XPFY0
 * CC0e-xxxx: OPREX Prefix
@@ -1306,7 +1341,7 @@ XPFY0 I-Forms
 * 0---
 **	CC0e-0nm0 -
 **	CC0e-0nm1 -
-**	CC0e-0nm2 -
+**	CC0e-0nm2 (STC Block)
 **	CC0e-0nm3 -
 **	CC0e-0nm4 MOV.B Rm, @(R0,Rn)	//Move Byte Rm to R0+Rn
 **	CC0e-0nm5 MOV.W Rm, @(R0,Rn)	//Move Word Rm to R0+Rn
@@ -1314,7 +1349,7 @@ XPFY0 I-Forms
 **	CC0e-0nm7 -
 **	CC0e-0nm8 -
 **	CC0e-0nm9 -
-**	CC0e-0nmA -
+**	CC0e-0nmA (STS Block)
 **	CC0e-0nmB -
 **	CC0e-0nmC MOV.B @(R0,Rm), Rn	//Load Byte From R0+Rm into Rn
 **	CC0e-0nmD MOV.W @(R0,Rm), Rn	//Load Word/Quad From R0+Rm into Rn
@@ -1322,6 +1357,7 @@ XPFY0 I-Forms
 **	CC0e-0nmF -
 * 1---
 **	CC0e-1nmd MOV.L/Q Rm, @(Rn,disp5)		//Store DWord Rm to Rn+(4|8)*Disp
+**	Deprecate?: Redundant with CExx-2nm2/2nm3
 * 2---
 **	CC0e-2nm0 MOV.B Rm, @Rn			//Store Byte Rm to @Rn
 **	CC0e-2nm1 MOV.W Rm, @Rn			//Store Word Rm to @Rn
@@ -1361,12 +1397,15 @@ XPFY0 I-Forms
 **	CC0e-4nm2 -
 **	CC0e-4nm3 -
 **	...
+**	CC0e-4nmA (LDS Block)
+**	CC0e-4nmB -
 **	CC0e-4nmC SHAD.L/Q Rm, Rn
 **	CC0e-4nmD SHLD.L/Q Rm, Rn
-**	CC0e-4nmE -
+**	CC0e-4nmE (LDC Block)
 **	CC0e-4nmF -
 * 5---
 **	CC0e-5nmd MOV.L/Q @(Rm,disp5), Rn	//Load DWord From Rm+(4|8)*Disp
+**	Deprecate?: Redundant with CExx-6nm2/6nm3
 * 6---
 **	CC0e-6nm0 MOV.B @Rm, Rn				//B: Zero extend to QWord
 **	CC0e-6nm1 MOV.W @Rm, Rn				//B: Zero extend to QWord
@@ -1388,19 +1427,24 @@ XPFY0 I-Forms
 ***		(Q=1,B=0): EXTU.WQ / EXTS.WQ, Extend Word to QWord
 ***		(Q=1,B=1): EXTU.L / EXTS.L, Extend DWord to QWord
 * 7---
+**	CC0e-7nii ADD #imm8, Rn		//Add 8-bit Immed, supports Quad
+**	Deprecate?: Redundant with CEfi-7nii
 * 8---
 * 9---
 * A---
 **	CC0e-Anmo MOV.L/Q Rm, @(Rn,Ro)		//Store Rm to Rn+(4|8)*Ro
+**	Deprecate: Redundant with CExx-0nm6/0nm7
 * B---
 **	CC0e-Bnmd MOV.L/Q @(Rm,Ro), Rn		//Load From Rm+(4|8)*Ro
+**	Deprecate: Redundant with CExx-0nmE/0nmF
 * C---
 * D---
-**	CC0e-Enii MOV #imm8, Rn	//Load 8-bit constant, supports Quad
+**	CC0e-Enii MOV #imm8, Rn		//Load 8-bit constant, supports Quad
+**	Deprecate?: Redundant with CEfi-Enii
 * F---
 
 
-=== XPFY0-TACB: Three Address Block (BJX1-64 Only) ===
+=== XPFY0-TACB: Three Address Block (BJX1-64A Only) ===
 
 Reorganization Note:
 * A basic set of 3-addr ops has been re-added to the 8Exx block.
@@ -1430,6 +1474,113 @@ Ops
 ** CC3e-Dnst FSUB FRs, FRt, FRn		// FRn=FRs-FRt
 ** CC3e-Enst FMUL FRs, FRt, FRn		// FRn=FRs*FRt
 ** CC3e-Fnst FDIV FRs, FRt, FRn		// FRn=FRs/FRt
+
+
+=== XPFY1: OPREX2 (BJX1-64A) ===
+
+Will follow a similar pattern to 8Exx-xxxx and CC0e-xxxx.
+* CEei-xxxx
+* e: qnmo / qnst
+* f: nmii, nqii
+** Exact contents of 'e' depend on opcode.
+
+Op Ranges
+*	0---
+**		CExx-0xx0 -
+**		CExx-0xx1 -
+**		CExx-0xx2 -
+**		CExx-0xx3 -
+**		CEeo-0nm4 MOV.B Rm, @(Rn,Ro)
+**		CEeo-0nm5 MOV.W Rm, @(Rn,Ro)
+**		CEeo-0nm6 MOV.L Rm, @(Rn,Ro)
+**		CEeo-0nm7 MOV.Q Rm, @(Rn,Ro)
+**		CExx-0xx8 -
+**		CExx-0xx9 -
+**		CExx-0xxA -
+**		CExx-0xxB -
+**		CEeo-0nmC MOV.B @(Rm,Ro), Rn
+**		CEeo-0nmD MOV.W @(Rm,Ro), Rn
+**		CEeo-0nmE MOV.L @(Rm,Ro), Rn
+**		CEeo-0nmF MOV.Q @(Rm,Ro), Rn
+* 	CEed-1nmo MOV.L/Q Rm, @(Rn,Ro,disp4)
+*	2---
+**		CEfd-2nm0 MOV.B Rm, @(Rn,disp6)
+**		CEfd-2nm1 MOV.W Rm, @(Rn,disp6)
+**		CEfd-2nm2 MOV.L Rm, @(Rn,disp6)
+**		CEfd-2nm3 MOV.Q Rm, @(Rn,disp6)
+**		CEfd-2nm4 FMOV.S FRm, @(Rn,disp6)
+**		CExx-2xx5 -
+**		CEfd-2nm6 FMOV.S @(Rm,disp6), FRn
+**		CExx-2xx7 -
+**		CExx-2xx8 -
+**		CEfj-2nm9 AND Rm, #imm6, Rn			//Rn=Rm&Imm6
+**		CEfj-2nmA XOR Rm, #imm6, Rn			//
+**		CEfj-2nmB OR Rm, #imm6, Rn			//
+**		CExx-2xxC -
+**		CExx-2xxD -
+**		CEfj-2nmE MULL Rm, #imm6, Rn		//Rn=Rm*Imm6 (Imm6 Zero-Ext)
+**		CEfj-2nmF MULL Rm, #-imm6, Rn		//Rn=Rm*Imm6 (Imm6 One-Ext)
+*	3---
+**		CEfi-3ni0 CMP/EQ #imm10, Rn
+**		CExx-3xx1 -
+**		CEfi-3ni2 CMP/HS #imm10, Rn
+**		CEfi-3ni3 CMP/GE #imm10, Rn
+**		CExx-3xx4 -
+**		CExx-3xx5 -
+**		CEfi-3ni6 CMP/HI #imm10, Rn
+**		CEfi-3ni7 CMP/GT #imm10, Rn
+**		CEfj-3nm8 SUB Rm, #imm6, Rn
+**		CEfj-3nm9 AND Rm, #-imm6, Rn
+**		CEfi-3nmA SHAL.Q Rm, #imm6, Rn
+**		CEfi-3nmB SHLL.Q Rm, #imm6, Rn
+**		CEfj-3nmC ADD Rm, #imm6, Rn
+**		CExx-3xxD -
+**		CEfi-3nmE SHAR.Q Rm, #imm6, Rn
+**		CEfi-3nmF SHLR.Q Rm, #imm6, Rn
+*	4---
+**		CExx-4xx0 -
+**		CExx-4xx1 -
+**		CExx-4xx2 -
+**		CExx-4xx3 -
+**		CExx-4xx4 -
+**		CExx-4xx5 -
+**		CExx-4xx6 -
+**		CExx-4xx7 -
+**		CExx-4xx8 -
+**		CExx-4xx9 -
+**		CExx-4xxA -
+**		CExx-4xxB -
+**		CEfi-4nmC SHAD.L Rm, #imm6, Rn
+**		CEfi-4nmD SHLD.L Rm, #imm6, Rn
+**		CExx-4xxE -
+**		CExx-4xxF -
+* 	CEed-5nmo MOV.L/Q @(Rm,Ro,disp4), Rn
+*	6---
+**		CEfd-6nm0 MOV.B @(Rm,disp6), Rn
+**		CEfd-6nm1 MOV.W @(Rm,disp6), Rn
+**		CEfd-6nm2 MOV.L @(Rm,disp6), Rn
+**		CEfd-6nm3 MOV.Q @(Rm,disp6), Rn
+**		CEeo-6nm4 LEA.B @(Rm,Ro), Rn
+**		CEeo-6nm5 LEA.W @(Rm,Ro), Rn
+**		CEeo-6nm6 LEA.L @(Rm,Ro), Rn
+**		CEeo-6nm7 LEA.Q @(Rm,Ro), Rn
+**		CEfd-6nm8 LEA.B @(Rm,disp6), Rn
+**		CEfd-6nm9 LEA.W @(Rm,disp6), Rn
+**		CEfd-6nmA LEA.L @(Rm,disp6), Rn
+**		CEfd-6nmB LEA.Q @(Rm,disp6), Rn
+**		CEfd-6nmC MOVU.B @(Rm,disp6), Rn
+**		CEfd-6nmD MOVU.W @(Rm,disp6), Rn
+**		CEfd-6nmE MOVU.L @(Rm,disp6), Rn
+**		CEed-6nmF -
+*	CEfi-7nii ADD #imm14, Rn
+*	CExx-8xxx
+*	CExx-9xxx
+*	CExx-Axxx
+*	CExx-Bxxx
+*	CExx-Cxxx
+*	CExx-Dxxx
+*	CEfi-Enii MOV #imm14, Rn
+*	CExx-Fxxx
 
 
 === XPFZ0: Very Wide Block (Possible) ===
