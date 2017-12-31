@@ -1359,7 +1359,7 @@ XPFY0 I-Forms
 **	CC0e-0nmE MOV.L/Q @(R0,Rm), Rn	//Load DWord From R0+Rm into Rn
 **	CC0e-0nmF -
 * 1---
-**	CC0e-1nmd MOV.L/Q Rm, @(Rn,disp5)		//Store DWord Rm to Rn+(4|8)*Disp
+**	CC0e-1nmd ? MOV.L/Q Rm, @(Rn,disp5)		//Store DWord Rm to Rn+(4|8)*Disp
 **	Deprecate?: Redundant with CExx-2nm2/2nm3
 * 2---
 **	CC0e-2nm0 MOV.B Rm, @Rn			//Store Byte Rm to @Rn
@@ -1407,7 +1407,7 @@ XPFY0 I-Forms
 **	CC0e-4nmE (LDC Block)
 **	CC0e-4nmF -
 * 5---
-**	CC0e-5nmd MOV.L/Q @(Rm,disp5), Rn	//Load DWord From Rm+(4|8)*Disp
+**	CC0e-5nmd ? MOV.L/Q @(Rm,disp5), Rn	//Load DWord From Rm+(4|8)*Disp
 **	Deprecate?: Redundant with CExx-6nm2/6nm3
 * 6---
 **	CC0e-6nm0 MOV.B @Rm, Rn				//B: Zero extend to QWord
@@ -1430,19 +1430,19 @@ XPFY0 I-Forms
 ***		(Q=1,B=0): EXTU.WQ / EXTS.WQ, Extend Word to QWord
 ***		(Q=1,B=1): EXTU.L / EXTS.L, Extend DWord to QWord
 * 7---
-**	CC0e-7nii ADD #imm8, Rn		//Add 8-bit Immed, supports Quad
+**	CC0e-7nii ? ADD #imm8, Rn		//Add 8-bit Immed, supports Quad
 **	Deprecate?: Redundant with CEfi-7nii
 * 8---
 * 9---
 * A---
-**	CC0e-Anmo MOV.L/Q Rm, @(Rn,Ro)		//Store Rm to Rn+(4|8)*Ro
+**	CC0e-Anmo ? MOV.L/Q Rm, @(Rn,Ro)		//Store Rm to Rn+(4|8)*Ro
 **	Deprecate: Redundant with CExx-0nm6/0nm7
 * B---
-**	CC0e-Bnmd MOV.L/Q @(Rm,Ro), Rn		//Load From Rm+(4|8)*Ro
+**	CC0e-Bnmd ? MOV.L/Q @(Rm,Ro), Rn		//Load From Rm+(4|8)*Ro
 **	Deprecate: Redundant with CExx-0nmE/0nmF
 * C---
 * D---
-**	CC0e-Enii MOV #imm8, Rn		//Load 8-bit constant, supports Quad
+**	CC0e-Enii ? MOV #imm8, Rn		//Load 8-bit constant, supports Quad
 **	Deprecate?: Redundant with CEfi-Enii
 * F---
 
@@ -1590,13 +1590,15 @@ Op Ranges
 *	CExx-Fxxx
 
 
-=== XPFZ0: Very Wide Block (Possible) ===
+=== XPFZ0: Very Wide Block (Possible, Unlikely) ===
+
+The use of 64 and 48 bit blocks is possible, but look unlikely at this point.
 
 XPFZ0, 64-bit Block
-*	CE7n-iiii-iiii-iiii ADD.Q #imm48, Rn	//Add 48-bit Quad Constant
-*	CEA0-dddd-dddd-dddd BRA #imm48, Rn		//Branch Disp48
-*	CEB0-dddd-dddd-dddd BSR #imm48, Rn		//Call Disp48
-*	CEEn-iiii-iiii-iiii MOV.Q #imm48, Rn	//Load 48-bit Quad Constant
+*	CD7n-iiii-iiii-iiii ADD.Q #imm48, Rn	//Add 48-bit Quad Constant
+*	CDA0-dddd-dddd-dddd BRA #imm48, Rn		//Branch Disp48
+*	CDB0-dddd-dddd-dddd BSR #imm48, Rn		//Call Disp48
+*	CDEn-iiii-iiii-iiii MOV.Q #imm48, Rn	//Load 48-bit Quad Constant
 
 
 XPFZ1, 48-bit Block
