@@ -13,7 +13,7 @@ Registers:
 *	Registers will be 32 or 64 bits.
 *	R0..R15: General-Purpose Registers
 **		R15/SP: Stack Pointer
-**		R16..R31: Extended General-Purpose Registers (64A only)
+*	R16..R31: Extended General-Purpose Registers (BJX1-64A only)
 *	SR: Status Register
 *	GBR: Global Base Register
 *	VBR: Vector Base Register
@@ -36,8 +36,11 @@ Registers:
 
 *	R0_A..R7_A: R0..R7 (Bank A, User)
 *	R0_B..R7_B: R0..R7 (Bank B, Super)
-		Transistions between user and supervisor mode Flip Banks A and B.
-		User or Supervisor mode determines which bank R0..R7 map to.
+**		Transistions between user and supervisor mode Flip Banks A and B.
+**		User or Supervisor mode determines which bank R0..R7 map to.
+*	R16_A..R23_A: R16..R23 (Bank A, User, BJX1-64A)
+*	R16_B..R23_B: R16..R23 (Bank B, Super, BJX1-64A)
+**		R16 through R23 are also swapped in BJX1-64A.
 
 Status Register (SRn)
 * SR0, MACH
@@ -59,7 +62,7 @@ Control Registrer (CRn)
 * CR4, SPC
 * CR5
 * CR6
-* CR7 PC
+* CR7, PC
 
 Hidden Control Registers
 * CR8, MMUCR
@@ -1084,7 +1087,7 @@ PSETMD 12-bit
 ** This group of instructions is not present in BJX1.
 
 
-=== XPFX0: General 32-bit I-Forms ===
+=== XPFX0: General 32-bit I-Forms (BJX1) ===
 
 For XPFX0 I-Forms
 * The prefix will give the high bits of multi-part immediates for 32-bit I-Forms.
@@ -1282,7 +1285,7 @@ XPFX0/Escape32 I-Forms
 *	8Exx-Fxxx (Ext-FPU / SIMD)
 
 
-=== XPFX2: Prefix Blocks ===
+=== XPFX2: Prefix Blocks (BJX1) ===
 
 * 8C0x-xxxx  -
 * 8C1x-xxxx  -
@@ -1294,7 +1297,7 @@ XPFX0/Escape32 I-Forms
 * 8C7x-xxxx  -
 
 
-=== XPFY0: Prefix Blocks (BJX1-64 Only) ===
+=== XPFY0: Prefix Blocks (BJX1-64A Only) ===
 
 These blocks only exists in BJX1-64A Profile.
 
@@ -1476,13 +1479,15 @@ Ops
 ** CC3e-Fnst FDIV FRs, FRt, FRn		// FRn=FRs/FRt
 
 
-=== XPFY1: OPREX2 (BJX1-64A) ===
+=== XPFY1: OPREX2 (BJX1-64A Only) ===
 
 Will follow a similar pattern to 8Exx-xxxx and CC0e-xxxx.
 * CEei-xxxx
 * e: qnmo / qnst
-* f: nmii, nqii
 ** Exact contents of 'e' depend on opcode.
+** MOV.B/MOV.W/MOV.L: 'q' interpreted as a zero-extension flag.
+* f: nmii, nqii
+** Exact contents of 'f' depend on opcode.
 
 Op Ranges
 *	0---
@@ -1572,14 +1577,16 @@ Op Ranges
 **		CEfd-6nmD MOVU.W @(Rm,disp6), Rn
 **		CEfd-6nmE MOVU.L @(Rm,disp6), Rn
 **		CEed-6nmF -
-*	CEfi-7nii ADD #imm14, Rn
+*	CEfi-7nii / ADD #imm14, Rn
+*	CEii-7nii ADD #imm16, Rn		//Rn=R16..R31
 *	CExx-8xxx
-*	CExx-9xxx
+*	CEii-9nii LDSH16 #imm16, Rn		//Rn=(Rn<<16)+Imm16, Rn=R16..R31
 *	CExx-Axxx
 *	CExx-Bxxx
 *	CExx-Cxxx
 *	CExx-Dxxx
-*	CEfi-Enii MOV #imm14, Rn
+*	CEfi-Enii / MOV #imm14, Rn
+*	CEii-Enii MOV #imm16, Rn		//Rn=R16..R31
 *	CExx-Fxxx
 
 
